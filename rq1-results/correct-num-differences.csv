@@ -1,0 +1,304 @@
+repo_name,file_path,target,ours,authors
+ActivityWatch__aw-research,aw_research/classify.py,_hostname,"[0, 10]","[0, 3, 10]"
+ActivityWatch__aw-research,aw_research/classify.py,_restrict_category_depth,"[0, 10]","[0, 4, 5, 10]"
+ActivityWatch__aw-research,aw_research/classify.py,classify,"[0, 1, 2, 3, 10]","[0, 1, 2, 3, 4, 6, 7, 8, 9]"
+ActivityWatch__aw-research,aw_research/classify.py,query2ify,"[0, 1, 2, 3, 5, 6, 7, 9, 10]","[0, 10]"
+ActivityWatch__aw-research,aw_research/util.py,get_week_start,"[0, 10]","[0, 1, 3, 5, 6, 8, 9, 10]"
+ActivityWatch__aw-research,aw_research/util.py,next_hour,"[0, 10]","[0, 1, 10]"
+ActivityWatch__aw-research,aw_research/util.py,start_of_day,"[0, 10]","[0, 2, 7, 8, 9, 10]"
+AxelVoitier__lookups,lookups/instance_content.py,Convertor.display_name,"[1, 10]",[10]
+AxelVoitier__lookups,lookups/instance_content.py,Convertor.id,"[1, 10]",[10]
+ClearcodeHQ__mirakuru,mirakuru/base.py,SimpleExecutor.kill,"[1, 3, 5, 7, 10]","[1, 3, 5, 7]"
+Gerschtli__teamspeak-update-notifier,notifier/client.py,Client.execute,"[4, 10]",[4]
+Gerschtli__teamspeak-update-notifier,notifier/commands.py,QueryCommand.handle,[1],[]
+JakobGM__quelf,quelf/sleepcycle.py,SleepCycle.fetch,"[2, 10]","[2, 4, 11]"
+ShadowTemplate__beautiful-python-3,algorithms/sorting_hints.py,counting_sort,"[0, 2, 10]","[0, 1, 2, 3, 10]"
+albertyw__albertyw.com,app/data.py,Item.load,"[1, 3, 11]","[1, 3, 12]"
+albertyw__albertyw.com,app/note_util.py,Note.parse_markdown,[0],"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+albertyw__albertyw.com,app/note_util.py,prune_note_files,"[0, 1, 5, 6, 7]","[0, 1, 5, 6, 7, 8]"
+albertyw__git-browse,git_browse/typedefs.py,Host.get_url,"[2, 10]","[2, 11]"
+ammarnajjar__pautomate,pautomate/common/git.py,hard_reset,"[0, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+ammarnajjar__pautomate,pautomate/common/git.py,reset_to_origin_develop,"[0, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+ammarnajjar__pautomate,pautomate/common/git.py,shell,"[0, 10]","[0, 1, 2, 6, 7, 9, 10]"
+ammarnajjar__pautomate,pautomate/git_repos/branches.py,get_branches,"[1, 11]","[1, 10]"
+amplify-education__python-hcl2,hcl2/transformer.py,DictTransformer.strip_quotes,[],"[5, 10]"
+amplify-education__python-hcl2,hcl2/transformer.py,DictTransformer.to_string_dollar,"[9, 10, 21]","[4, 9, 10]"
+amplify-education__python-hcl2,hcl2/transformer.py,DictTransformer.tuple,[],"[9, 10]"
+antonagestam__collectfast,collectfast/management/commands/collectstatic.py,Command.handle,"[4, 10]",[]
+antonagestam__collectfast,collectfast/settings.py,_get_setting,[0],"[0, 7]"
+antonagestam__collectfast,collectfast/strategies/base.py,CachingHashStrategy.get_cached_remote_file_hash,[0],"[0, 2, 3, 4, 7, 8, 9]"
+antonagestam__collectfast,collectfast/strategies/base.py,load_strategy,[],[10]
+antonagestam__collectfast,collectfast/strategies/boto3.py,Boto3Strategy._clean_hash,"[0, 2, 4, 5, 10]","[0, 2, 4, 5, 6, 8, 9, 10]"
+antonagestam__collectfast,collectfast/strategies/boto3.py,Boto3Strategy._normalize_path,[0],"[0, 10]"
+antonagestam__collectfast,collectfast/strategies/gcloud.py,GoogleCloudStrategy.get_remote_file_hash,[1],[]
+antonagestam__collectfast,collectfast/tests/command/utils.py,call_collectstatic,"[1, 10]",[10]
+antonagestam__collectfast,collectfast/tests/strategies/test_caching_hash_strategy.py,Strategy.get_remote_file_hash,[7],[]
+basilisp-lang__basilisp,tests/basilisp/cli_test.py,TestRun.TestRunNamespace.test_run_namespace_with_args,"[5, 9, 10]","[5, 9, 12]"
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestDo.test_do_returning_name,[],[12]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestFunctionDef.test_fn_allows_empty_body,[11],[10]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestFunctionDef.test_fn_method_allows_empty_body,[12],[11]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestFunctionDef.test_multi_arity_fn_dispatches_properly,[12],[11]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestFunctionDef.test_single_arity_fn,[12],[11]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestFunctionDef.test_single_arity_fn_tag_ast_can_be_complex,[12],[]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestLet.test_let_bindings_get_tag_ast,[11],[10]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestPythonInterop.test_interop_new_with_import,[12],[11]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestSetBang.test_set_can_object_attrs,[12],[11]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,TestYield.test_yield_as_coroutine,[10],[11]
+basilisp-lang__basilisp,tests/basilisp/compiler_test.py,test_syntax_quoting,[10],[]
+basilisp-lang__basilisp,tests/basilisp/conftest.py,ns,[10],[]
+basilisp-lang__basilisp,tests/basilisp/reader_test.py,TestByteString.test_invalid_hex_escape_sequence,"[0, 12]",[0]
+basilisp-lang__basilisp,tests/basilisp/reader_test.py,TestReaderConditional.test_basic_form_syntax,"[0, 12]","[0, 11]"
+basilisp-lang__basilisp,tests/basilisp/reader_test.py,TestReaderConditional.test_splicing_form_syntax,"[0, 11]","[0, 10]"
+basilisp-lang__basilisp,tests/basilisp/reader_test.py,TestString.test_legal_string,"[0, 12]",[0]
+basilisp-lang__basilisp,tests/basilisp/reader_test.py,TestSymbol.test_illegal_symbol,"[0, 10]","[0, 11]"
+basilisp-lang__basilisp,tests/basilisp/set_test.py,test_set_pickleability,[10],[11]
+basilisp-lang__basilisp,tests/basilisp/source_test.py,source_file,"[0, 10]","[0, 1, 2, 10]"
+boompig__book-classics,book_classics/basic_bitch_score.py,get_all_book_titles,[10],[]
+boompig__book-classics,book_classics/resolve_books.py,get_name_from_filename,[0],"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+boompig__book-classics,book_classics/ru_wiki.py,WikiCache.get_html_filename,[0],"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+boompig__book-classics,book_classics/ru_wiki.py,read_html,"[0, 10]",[0]
+boompig__book-classics,book_classics/ru_wiki.py,save_html,"[0, 7, 10]","[0, 1, 3, 5, 7, 8, 9, 10]"
+boompig__book-classics,book_classics/ru_wiki.py,search_for_html_page,"[0, 10]","[0, 2, 3, 5, 7, 8, 10]"
+cliffxuan__mew,mew/serializer.py,IntSerializer.serialize,[0],"[0, 10]"
+cliffxuan__mew,mew/serializer.py,ScalarTypeSerializer.serialize,[0],"[0, 1]"
+everyclass__everyclass-server,everyclass/server/calendar/repo/calendar_token.py,insert_calendar_token,"[0, 10]","[0, 5, 10]"
+everyclass__everyclass-server,everyclass/server/calendar/service.py,get_calendar_token,"[0, 10]","[0, 1, 10]"
+everyclass__everyclass-server,everyclass/server/user/repo/visit_track.py,get_visitors,"[2, 10]",[2]
+everyclass__everyclass-server,everyclass/server/user/service.py,check_password,"[1, 10]",[]
+everyclass__everyclass-server,everyclass/server/user/service.py,issue_token,"[0, 10]","[0, 1, 10]"
+everyclass__everyclass-server,everyclass/server/user/service.py,register_by_email,"[0, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+everyclass__everyclass-server,everyclass/server/user/service.py,register_by_email_set_password,"[0, 10]","[0, 4, 10]"
+everyclass__everyclass-server,everyclass/server/user/service.py,register_by_email_token_check,"[0, 10]","[0, 2, 3, 4, 5, 6, 7, 8, 9]"
+everyclass__everyclass-server,everyclass/server/user/service.py,register_by_password,"[0, 10]","[0, 1, 2, 4, 6, 7, 9]"
+everyclass__everyclass-server,everyclass/server/utils/encryption.py,_aes_decrypt,"[0, 3, 4, 5, 6, 7, 10]","[0, 1, 2, 4, 6, 8, 9, 10]"
+everyclass__everyclass-server,everyclass/server/utils/encryption.py,_aes_encrypt,"[0, 1, 2, 3, 4, 5, 6, 7, 8]","[0, 3, 5, 9, 10]"
+flopp__GpxTrackPoster,gpxtrackposter/poster.py,Poster.translate,[0],"[0, 10]"
+flopp__GpxTrackPoster,gpxtrackposter/track_loader.py,TrackLoader._filter_and_merge_tracks,"[0, 10]","[0, 9, 10]"
+flopp__GpxTrackPoster,gpxtrackposter/track_loader.py,TrackLoader._filter_tracks,"[0, 11]","[0, 6, 11]"
+flopp__GpxTrackPoster,gpxtrackposter/track_loader.py,TrackLoader._get_cache_file_name,"[0, 10]","[0, 5, 8, 9, 10]"
+flopp__GpxTrackPoster,gpxtrackposter/track_loader.py,TrackLoader._merge_tracks,"[0, 11]","[0, 4, 7, 11]"
+flopp__GpxTrackPoster,gpxtrackposter/value_range.py,ValueRange.contains,[11],[10]
+flopp__GpxTrackPoster,gpxtrackposter/value_range.py,ValueRange.extend,[11],[12]
+flopp__GpxTrackPoster,gpxtrackposter/value_range.py,ValueRange.relative_position,"[0, 11]","[0, 10]"
+flopp__GpxTrackPoster,gpxtrackposter/xy.py,XY.__mul__,[10],[]
+flopp__GpxTrackPoster,gpxtrackposter/xy.py,XY.__rmul__,[10],[]
+joshtemple__lkml,lkml/keys.py,pluralize,"[0, 10]","[0, 5, 10]"
+joshtemple__lkml,lkml/simple.py,DictParser.parse,"[4, 10]",[]
+joshtemple__lkml,lkml/simple.py,DictParser.parse_pair,"[0, 2, 8, 10]","[0, 2, 8, 11]"
+joshtemple__lkml,lkml/visitors.py,BasicTransformer.visit,[],"[3, 10]"
+jreese__aql,aql/engines/base.py,Cursor.convert,[0],"[0, 1]"
+knowark__estimark,estimark/application/domain/common/query_parser.py,QueryParser._default_join,[0],"[0, 8]"
+knowark__estimark,tests/application/domain/repositories/test_memory_repository.py,filled_memory_repository,"[0, 2, 3, 6, 7]","[0, 4, 5, 9]"
+kornicameister__axion,axion/handler/exceptions.py,InvalidHandlerError.__getitem__,[0],"[0, 4]"
+kornicameister__axion,axion/oas/endpoint.py,oas_endpoint,"[0, 2, 9]","[0, 2, 7, 9]"
+kornicameister__axion,axion/oas/loader.py,load_spec,"[0, 10]","[0, 12]"
+kornicameister__axion,axion/oas/model.py,OASMediaType.__init__,[11],[12]
+kornicameister__axion,axion/pipeline/validator.py,Validator.__call__,[10],[]
+kornicameister__axion,axion/utils/get_type_repr.py,get_repr,"[1, 11]","[1, 10]"
+kornicameister__axion,axion/utils/types.py,_literal_types,[10],[]
+kornicameister__axion,axion/utils/types.py,is_dict_like,"[0, 11]","[0, 10]"
+kornicameister__axion,tests/test_handler_analysis.py,test_make_handler_bad_cases,"[1, 10]","[1, 12]"
+kornicameister__axion,tests/test_handler_analysis_body_arg.py,test_no_request_body_empty_signature,[11],[12]
+kornicameister__axion,tests/test_handler_analysis_path_query_arg.py,test_signature_all_missing,"[6, 10]","[6, 11]"
+kornicameister__axion,tests/test_handler_analysis_path_query_arg.py,test_signature_match,[10],[12]
+kornicameister__axion,tests/test_handler_analysis_path_query_arg.py,test_signature_mismatch_bad_type,[10],[12]
+kornicameister__axion,tests/test_handler_analysis_return_type.py,test_missing_return_annotation,[10],[12]
+kornicameister__axion,tests/test_oas_string.py,test_invalid_min_max_length,"[0, 10]",[0]
+kornicameister__axion,tests/test_plugin_aiohttp.py,test_app_add_api_different_base_path,"[4, 11]","[4, 12]"
+kornicameister__axion,tests/test_plugin_aiohttp.py,test_app_add_with_custom_base_path,"[4, 11]","[4, 12]"
+kornicameister__axion,tests/test_spec_loader.py,test_spec_load_from_unsupported_type,"[1, 10]","[1, 12]"
+kornicameister__axion,tests/test_utils_get_type_repr.py,test_get_type_repr,"[3, 10]","[3, 12]"
+kornicameister__axion,tests/test_utils_types.py,test_is_not_any_type,"[0, 11]","[0, 12]"
+lebrice__blurred-GAN,metrics.py,calculate_fid,"[8, 10]",[]
+lebrice__blurred-GAN,metrics.py,calculate_fid_safe,"[0, 2, 10]","[0, 2, 3, 4, 5, 7, 9, 10]"
+lebrice__blurred-GAN,utils.py,create_result_subdir,"[0, 10]","[0, 3, 5, 6, 10]"
+lebrice__blurred-GAN,utils.py,locate_model_file,"[0, 6, 10]","[0, 1, 2, 3, 4, 5, 6, 9]"
+linw1995__data_extractor,data_extractor/core.py,AbstractComplexExtractor.extract,"[5, 12]","[5, 11]"
+linw1995__data_extractor,data_extractor/item.py,Field.extract,[12],[11]
+linw1995__data_extractor,data_extractor/item.py,Item._extract,[],[10]
+linw1995__data_extractor,data_extractor/utils.py,Property.__set__,"[2, 5, 6, 8, 10]",[10]
+lucaswerkmeister__tool-quickcategories,action.py,Action.apply,"[0, 10]","[0, 6, 10]"
+lucaswerkmeister__tool-quickcategories,action.py,AddCategoryAction.apply,"[0, 10]","[0, 4, 10]"
+lucaswerkmeister__tool-quickcategories,action.py,CategoryAction._clean_up_whitespace,"[0, 10]","[0, 4, 10]"
+lucaswerkmeister__tool-quickcategories,app.py,handle_database_operational_error,"[0, 2, 11]","[0, 2]"
+lucaswerkmeister__tool-quickcategories,app.py,html_text,[],[10]
+lucaswerkmeister__tool-quickcategories,app.py,render_command,"[1, 10]",[]
+lucaswerkmeister__tool-quickcategories,app.py,render_command_record_type,"[7, 10]",[10]
+lucaswerkmeister__tool-quickcategories,in_memory.py,InMemoryStore.suspend_background,"[0, 10]","[0, 11]"
+lucaswerkmeister__tool-quickcategories,init.py,_lowercase_dict,[],[10]
+lucaswerkmeister__tool-quickcategories,init.py,load_config,"[0, 10]",[0]
+lucaswerkmeister__tool-quickcategories,parse_wikitext.py,fix_markup,[1],[]
+lucaswerkmeister__tool-quickcategories,parse_wikitext.py,parse_summary,"[6, 10]",[]
+lucaswerkmeister__tool-quickcategories,runner.py,Runner.do_resolve_redirects,[1],[]
+lucaswerkmeister__tool-quickcategories,siteinfo.py,parentheses,"[0, 10]","[0, 4, 9, 10]"
+lucaswerkmeister__tool-quickcategories,store.py,BatchStore.store_batch,[10],[11]
+lucaswerkmeister__tool-quickcategories,test_utils.py,FakeSession.get,[7],[]
+lucaswerkmeister__tool-quickcategories,test_utils.py,FakeSession.post,"[5, 6]",[]
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/dacite_config.py,parse_bytes,"[0, 10]","[0, 1, 10]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/dacite_config.py,parse_date,"[0, 10]","[0, 1, 6, 9, 10]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/dacite_config.py,parse_datetime,"[0, 10]",[0]
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/dacite_config.py,parse_time,"[0, 10]","[0, 4, 5, 10]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/dacite_config.py,parse_uuid,"[0, 10]","[0, 1, 3, 4, 6, 8]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/fields/fields.py,EnumField.default_to_avro,[0],"[0, 12]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/model_generator/lang/python/avrodantic/avrodantic_model_generator.py,AvroDanticModelGenerator.render_dataclass_field,[0],"[0, 10]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/pydantic/main.py,AvroBaseModel.generate_dataclass,"[0, 10]","[0, 9, 10]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/pydantic/v1/main.py,AvroBaseModel.generate_dataclass,"[0, 10]","[0, 4, 10]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/schema_generator.py,AvroModel.generate_dataclass,"[0, 11]","[0, 1, 12]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/serialization.py,serialize_value,"[0, 10]","[0, 3, 5]"
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/utils.py,rebuild_annotation,[10],[]
+marcosschroh__dataclasses-avroschema,dataclasses_avroschema/utils.py,standardize_custom_type,"[0, 10]",[0]
+marcosschroh__dataclasses-avroschema,tests/serialization/test_nested_schema_serialization.py,test_nested_several_layers,"[2, 4, 11]","[2, 4, 10]"
+nabla-c0d3__sslyze,sslyze/connection_helpers/http_response_parser.py,HttpResponseParser.parse_from_socket,[10],[]
+nabla-c0d3__sslyze,sslyze/json/json_output.py,AllScanCommandsAttemptsAsJson._handle_object,"[0, 1, 10]","[0, 1, 3, 4, 10]"
+nabla-c0d3__sslyze,sslyze/plugins/certificate_info/json_output.py,_NameAttributeAsJson._handle_object,"[0, 2, 4]","[0, 2, 4, 8, 10]"
+nabla-c0d3__sslyze,sslyze/plugins/certificate_info/json_output.py,_ObjectIdentifierAsJson._handle_object,"[0, 1, 7]","[0, 10]"
+nabla-c0d3__sslyze,sslyze/plugins/certificate_info/json_output.py,_X509NameAsJson._handle_object,"[0, 1, 2]","[0, 1, 2, 3, 10]"
+nabla-c0d3__sslyze,sslyze/plugins/fallback_scsv_plugin.py,FallbackScsvImplementation.scan_jobs_for_scan_command,"[0, 1, 2, 4, 12]","[0, 1, 2, 4]"
+nabla-c0d3__sslyze,sslyze/plugins/http_headers_plugin.py,HttpHeadersImplementation.scan_jobs_for_scan_command,"[0, 2, 3, 5, 12]","[0, 2, 3, 5]"
+nabla-c0d3__sslyze,sslyze/plugins/http_headers_plugin.py,HttpHeadersScanResultAsJson._handle_object,"[3, 8]","[3, 8, 10]"
+nabla-c0d3__sslyze,sslyze/plugins/openssl_ccs_injection_plugin.py,OpenSslCcsInjectionImplementation.scan_jobs_for_scan_command,"[0, 2, 3, 4, 7]","[0, 2, 3, 4, 7, 12]"
+nabla-c0d3__sslyze,sslyze/plugins/openssl_cipher_suites/_test_cipher_suite.py,_set_cipher_suite_string,[10],[11]
+nabla-c0d3__sslyze,sslyze/plugins/openssl_cipher_suites/_test_cipher_suite.py,connect_with_cipher_suite,"[2, 10]","[2, 11]"
+nabla-c0d3__sslyze,sslyze/plugins/openssl_cipher_suites/implementation.py,_CipherSuitesScanImplementation.scan_jobs_for_scan_command,"[0, 1, 4, 8, 11]","[0, 1, 4, 8, 12]"
+nabla-c0d3__sslyze,sslyze/plugins/session_renegotiation_plugin.py,SessionRenegotiationImplementation.scan_jobs_for_scan_command,"[0, 1, 3, 4, 11]","[0, 1, 3, 4, 12]"
+nabla-c0d3__sslyze,sslyze/plugins/session_resumption/implementation.py,SessionResumptionSupportImplementation.scan_jobs_for_scan_command,"[5, 10]","[5, 11]"
+nabla-c0d3__sslyze,sslyze/server_connectivity.py,enable_ecdh_cipher_suites,"[0, 8, 10]","[0, 8, 11]"
+nabla-c0d3__sslyze,sslyze/server_setting.py,_do_dns_lookup,[0],"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+nabla-c0d3__sslyze,tests/scanner_tests/conftest.py,_MockPluginImplementation.scan_jobs_for_scan_command,"[0, 1, 3, 4]","[0, 1, 3, 4, 12]"
+nabla-c0d3__sslyze,tests/scanner_tests/test_mass_scanner.py,TestMassScannerProducerThread.PluginImplThatTriggersConnectivityError._scan_job_work_function,"[0, 10]","[0, 1, 3, 10]"
+nubark__instark,instark/application/domain/common/query_parser.py,QueryParser._default_join,[0],"[0, 8]"
+nubark__instark,instark/application/domain/common/tenancy/tenant.py,Tenant._normalize_slug,[0],"[0, 2, 3, 5, 6, 7, 9]"
+nubark__instark,instark/application/domain/services/delivery_service.py,DeliveryService.broadcast,[0],"[0, 1, 2, 3, 4, 5, 7, 8, 9]"
+nubark__instark,instark/application/domain/services/delivery_service.py,DeliveryService.send,[0],"[0, 1, 2, 3, 4, 7, 8, 9]"
+nubark__instark,instark/application/domain/services/memory_delivery_service.py,MemoryDeliveryService.broadcast,[0],"[0, 1, 2, 6, 9]"
+nubark__instark,instark/application/domain/services/memory_delivery_service.py,MemoryDeliveryService.send,"[0, 10]","[0, 1, 4, 9, 10]"
+nubark__instark,instark/core/data/sql/sql_model_repositories.py,SqlChannelRepository.__init__,"[0, 11]","[0, 10]"
+nubark__instark,instark/core/data/sql/sql_model_repositories.py,SqlDeviceRepository.__init__,"[0, 11]","[0, 10]"
+nubark__instark,instark/core/suppliers/common/tenancy/memory_tenant_supplier.py,MemoryTenantSupplier.ensure_tenant,"[0, 10]","[0, 1, 2, 4, 5, 10]"
+nubark__instark,instark/core/suppliers/common/tenancy/tenant_supplier.py,TenantSupplier.ensure_tenant,"[0, 10]","[0, 3, 7, 8, 10]"
+nubark__instark,instark/factories/base_factory.py,BaseFactory.standard_instark_informer,[1],[]
+nubark__instark,instark/presenters/delivery/firebase/delivery_service.py,FirebaseDeliveryService.broadcast,[0],"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+nubark__instark,instark/presenters/delivery/firebase/delivery_service.py,FirebaseDeliveryService.send,[0],"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+nubark__instark,instark/presenters/rest/middleware/authenticate.py,extract_user,"[2, 10]","[1, 2, 8, 9, 10]"
+nubark__instark,tests/application/informers/test_instark_informer.py,auth_provider,"[0, 11]","[0, 10]"
+nubark__instark,tests/application/managers/conftest.py,auth_provider,"[0, 10]","[0, 11]"
+ocf__slackbridge,slackbridge/bots.py,UserBot.log,"[1, 11]",[]
+ocf__slackbridge,slackbridge/bots.py,UserBot.post_to_irc,"[8, 10]",[8]
+ocf__slackbridge,slackbridge/factories.py,BridgeBotFactory.instantiate_bot,"[0, 1, 10]","[0, 1]"
+ocf__slackbridge,slackbridge/utils.py,nick_from_irc_user,"[0, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+paulcwatts__drf-json-schema,rest_framework_json_schema/auto.py,from_serializer,"[6, 10]",[6]
+paulcwatts__drf-json-schema,rest_framework_json_schema/transforms.py,CamelCaseToUnderscoreTransform.transform,"[0, 1, 4, 5, 6, 7, 8, 9]","[0, 1, 3, 4, 5, 6, 7, 8, 9]"
+paulcwatts__drf-json-schema,rest_framework_json_schema/transforms.py,CamelCaseTransform.transform,[0],"[0, 1, 2, 3, 5, 7, 9, 10]"
+paulcwatts__drf-json-schema,rest_framework_json_schema/transforms.py,NullTransform.transform,[0],"[0, 10]"
+paulcwatts__drf-json-schema,rest_framework_json_schema/transforms.py,Transform.transform,[0],"[0, 2, 3, 4, 5, 6, 7, 9, 10]"
+paulcwatts__drf-json-schema,rest_framework_json_schema/transforms.py,_upper,"[0, 10]","[0, 3, 8, 9, 10]"
+paulcwatts__drf-json-schema,tests/support/serializers.py,AlbumSerializer.create,"[3, 4]","[3, 4, 7]"
+paulcwatts__drf-json-schema,tests/support/serializers.py,ArtistSerializer.create,"[2, 3]","[2, 3, 8]"
+paulcwatts__drf-json-schema,tests/support/serializers.py,ArtistSerializer.update,"[1, 2, 6, 11]","[1, 2, 6, 10]"
+paulcwatts__drf-json-schema,tests/support/serializers.py,QuerySet.__getitem__,"[2, 10]",[]
+payscale__fables,fables/parse.py,remove_data_before_header,"[0, 10]","[0, 4, 6, 8, 10]"
+payscale__fables,fables/tree.py,ExcelEncryptionMixin.decrypt,"[1, 10]","[1, 4, 10]"
+rakitaj__daily-programmer,algorithms/search.py,binary_search,[0],"[0, 2, 3, 7]"
+rakitaj__daily-programmer,algorithms/sort.py,bubble_sort,[],"[8, 10]"
+rakitaj__daily-programmer,algorithms/sort.py,insertion_sort,[],[10]
+rakitaj__daily-programmer,algorithms/sort.py,selection_sort,[],[10]
+rakitaj__daily-programmer,aoc2017/day01.py,IterableNumber.__init__,"[0, 10]",[0]
+rakitaj__daily-programmer,aoc2017/day03.py,manhattan_path,[0],"[0, 6, 7]"
+rakitaj__daily-programmer,aoc2017/day05.py,inside_bounds,"[0, 10]","[0, 11]"
+rakitaj__daily-programmer,aoc2017/day05.py,part_two,"[0, 10]","[0, 6, 7, 8, 10]"
+rakitaj__daily-programmer,aoc2017/day07.py,Tree.calculate_sub_weight,"[0, 10]","[0, 11]"
+rakitaj__daily-programmer,aoc2018/xmascommon.py,common_letters,"[0, 10]","[0, 2, 3, 5, 10]"
+rakitaj__daily-programmer,aoc2021/algos.py,sliding_window,"[0, 1, 10]","[0, 1, 2, 10]"
+rakitaj__daily-programmer,aoc2021/input_helpers.py,puzzle_input_to_str,"[1, 3, 10]","[1, 3]"
+rakitaj__daily-programmer,aoc2021/puzzles.py,lantern_fish_tick,"[1, 3, 9, 10]","[1, 2, 3, 5, 9, 10]"
+rakitaj__daily-programmer,aoc2021/puzzles.py,linear_crab_fuel,"[0, 10]","[0, 9, 10]"
+rakitaj__daily-programmer,aoc2021/puzzles.py,nonlinear_crab_fuel,"[0, 10]","[0, 4, 10]"
+rakitaj__daily-programmer,aoc2021/puzzles.py,only_straight_lines,[],[10]
+rakitaj__daily-programmer,aoc2021/seven_segment_search.py,parse_signal_patterns,"[6, 7, 10]","[6, 7]"
+rakitaj__daily-programmer,aoc2021/test_puzzles.py,dict_remove_empty_kvps,"[2, 4, 10]","[2, 3, 4, 8, 10]"
+rakitaj__daily-programmer,dynamic/fibo.py,fibonacci,"[0, 10]","[0, 1, 8, 9, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,angry_professor,"[0, 10]","[0, 11]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,beautiful_days_at_the_movies,"[0, 10]","[0, 7, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,drawing_book,"[0, 10]","[0, 1, 2, 3, 4, 6, 8, 9]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,electronics_shop,"[0, 10]","[0, 7, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,get_standing,"[0, 10]","[0, 7, 9, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,grading,"[0, 10]","[0, 4, 6, 8, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,save_the_prisoner,"[0, 10]","[0, 1, 2, 3, 4, 6, 7, 8]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,strange_advertising,"[0, 10]","[0, 1, 3, 5, 7, 8, 9, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,strange_advertising_recurse,"[0, 10]","[0, 2, 3, 5, 7]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,the_birthday_bar,"[0, 10]","[0, 4, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,the_hurdle_race,"[0, 10]","[0, 3, 5, 6, 7, 10]"
+rakitaj__daily-programmer,hackerrank/implementation/implementation.py,utopian_tree,"[0, 10]","[0, 1, 3, 5, 10]"
+rakitaj__daily-programmer,hackerrank/problemsolving.py,time_conversion,"[0, 10]","[0, 1, 2, 3, 6, 7, 8, 10]"
+rakitaj__daily-programmer,leetcode/binarysearch/binary_search.py,binary_search,[0],"[0, 3]"
+rakitaj__daily-programmer,leetcode/binarysearch/binary_search.py,sqrt_scratch,"[0, 10]","[0, 4, 5, 7, 10]"
+rakitaj__daily-programmer,leetcode/binarysearch/guessing.py,Solution.guessNumber,"[0, 10]","[0, 1, 4, 7, 10]"
+rakitaj__daily-programmer,leetcode/binarysearch/guessing.py,guess,"[0, 10]","[0, 1, 3, 4, 5, 6, 7, 10]"
+rakitaj__daily-programmer,leetcode/problem023.py,Solution.get_last_node,[1],"[1, 3, 10]"
+rakitaj__daily-programmer,leetcode/topinterviewquestions/arrayquestions.py,ArrayPlusOne.plusOne,"[1, 2]","[1, 2, 3, 4, 5, 7, 8, 9, 10]"
+rakitaj__daily-programmer,leetcode/topinterviewquestions/stringquestions.py,ReverseStringSolution.reverse,"[0, 10]","[0, 3, 8, 9, 10]"
+reddit__baseplate.py-upgrader,baseplate_py_upgrader/fixes/common/fix_strings.py,BaseFixStrings.transform,"[0, 12]","[0, 11]"
+reddit__baseplate.py-upgrader,baseplate_py_upgrader/fixes/v2_0/fix_context_attributes.py,FixContextAttributes.transform,"[2, 10]","[2, 11]"
+reddit__baseplate.py-upgrader,baseplate_py_upgrader/package_repo.py,PackageRepo.get_latest_version,"[0, 5, 9, 10]","[0, 2, 3, 4, 5, 8, 9, 10]"
+reddit__baseplate.py-upgrader,baseplate_py_upgrader/requirements.py,RequirementsFile.__getitem__,[0],"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+reddit__baseplate.py-upgrader,tests/conftest.py,print_node_tree,"[9, 12]","[9, 11]"
+road-master__video-archiver,tasks.py,black,"[0, 1, 3, 4, 6, 8, 9, 10]","[0, 1, 2, 3, 5, 7, 9, 10]"
+road-master__video-archiver,tasks.py,isort,"[0, 1, 3, 4, 6, 8, 9, 10]","[0, 1, 2, 5, 6, 7, 8, 10]"
+scalableminds__webknossos-connect,wkconnect/backends/neuroglancer/sharding.py,ShardingInfo.get_chunk_key,[1],[]
+scalableminds__webknossos-connect,wkconnect/backends/neuroglancer/sharding.py,ShardingInfo.hash_chunk_id,[0],"[0, 1, 5, 6, 7, 10]"
+scalableminds__webknossos-connect,wkconnect/backends/neuroglancer/sharding.py,ShardingInfo.parse_chunk,"[0, 11]","[0, 10]"
+scalableminds__webknossos-connect,wkconnect/backends/neuroglancer/sharding.py,compressed_morton_code,"[2, 10]",[]
+scalableminds__webknossos-connect,wkconnect/backends/neuroglancer/sharding.py,identity,[],[10]
+scalableminds__webknossos-connect,wkconnect/backends/tiff/backend.py,Tiff.__init__,"[0, 3, 10]","[0, 3, 11]"
+scalableminds__webknossos-connect,wkconnect/backends/tiff/backend.py,Tiff.path,[10],[11]
+scalableminds__webknossos-connect,wkconnect/backends/wkw/backend.py,Wkw.__init__,"[2, 3, 10]","[2, 3, 11]"
+scalableminds__webknossos-connect,wkconnect/routes/datasets/read_data.py,convert_data,[0],"[0, 4]"
+scalableminds__webknossos-connect,wkconnect/utils/blocking.py,run_blocking,[2],[]
+scalableminds__webknossos-connect,wkconnect/utils/si.py,convert_si_units,[2],"[2, 3]"
+scalableminds__webknossos-connect,wkconnect/webknossos/client.py,WebKnossosClient.__init__,"[1, 10]","[1, 11]"
+seattleflu__id3c,lib/id3c/api/datastore.py,fetch_identifier_set,"[6, 10]",[]
+seattleflu__id3c,lib/id3c/api/datastore.py,store_redcap_det,"[0, 11]","[0, 10]"
+seattleflu__id3c,lib/id3c/api/datastore.py,verify_barcode_use_list,"[4, 10]",[10]
+seattleflu__id3c,lib/id3c/cli/command/de_identify.py,extract_fields_from_input,"[0, 10]","[0, 12]"
+seattleflu__id3c,lib/id3c/cli/command/etl/consensus_genome.py,upsert_genomic_sequence,[10],[]
+seattleflu__id3c,lib/id3c/cli/command/etl/enrollments.py,encounter_details,"[0, 2, 11]","[0, 2]"
+seattleflu__id3c,lib/id3c/cli/command/etl/enrollments.py,encounter_locations,"[0, 10]","[0, 4]"
+seattleflu__id3c,lib/id3c/cli/command/etl/fhir.py,location_relation,"[0, 10]","[0, 1, 2, 3, 4, 7, 9, 10]"
+seattleflu__id3c,lib/id3c/cli/command/etl/presence_absence.py,sample_details,"[0, 10]",[0]
+seattleflu__id3c,lib/id3c/cli/command/etl/presence_absence.py,target_control,"[1, 10]",[10]
+seattleflu__id3c,lib/id3c/cli/command/geocode.py,geocode_address,[],[6]
+seattleflu__id3c,lib/id3c/cli/command/geocode.py,parse_first_smartystreets_result,[],[10]
+seattleflu__id3c,lib/id3c/cli/command/manifest.py,deduplicate_barcodes,[10],[11]
+seattleflu__id3c,lib/id3c/cli/command/manifest.py,select_column,"[5, 10]",[]
+seattleflu__id3c,lib/id3c/cli/command/redcap_sync.py,delete_linked_encounter_records,"[1, 12]","[1, 11]"
+seattleflu__id3c,lib/id3c/cli/io/google.py,get_document_etag,"[0, 10]","[0, 1, 7, 10]"
+seattleflu__id3c,lib/id3c/cli/io/pandas.py,load_input_from_file_or_stdin,[11],[]
+seattleflu__id3c,lib/id3c/json.py,dump_ndjson,"[0, 10]",[0]
+seattleflu__id3c,lib/id3c/labelmaker.py,generate_pdf,"[1, 10]",[]
+seattleflu__id3c,lib/id3c/utils.py,getattrpath,[0],"[0, 1, 3, 4, 5, 8, 9]"
+sonic182__aiosonic,aiosonic/http_parser.py,add_header,"[2, 10]","[2, 11]"
+srittau__FakeSMTPd,fakesmtpd/syntax.py,_parse_estm_param,"[5, 10]",[5]
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/configs.py,join_toml_configs,[3],[]
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/item.py,MypyExecutor._collect_python_path,"[8, 10, 11]","[8, 10, 12]"
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/item.py,OutputChecker.check,"[0, 10]",[0]
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/item.py,maybe_to_abspath,"[1, 10]","[1, 10, 12]"
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/tests/test_utils.py,test_assert_expected_matched_actual_failures,"[0, 1, 2, 10]","[0, 1, 2]"
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/utils.py,_add_aligned_message,"[0, 10]","[0, 1, 9, 10]"
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/utils.py,remove_common_prefix,"[0, 10]","[0, 6, 10]"
+typeddjango__pytest-mypy-plugins,pytest_mypy_plugins/utils.py,sorted_by_file_and_line,"[0, 1, 2, 3, 4, 5, 10]","[0, 1, 2, 3, 4, 5, 7, 9]"
+webrecorder__browsertrix,backend/btrixcloud/background_jobs.py,BackgroundJobOps._get_job_by_type_from_data,[12],[10]
+webrecorder__browsertrix,backend/btrixcloud/background_jobs.py,BackgroundJobOps.create_delete_replica_job,"[0, 4]","[0, 2, 4, 5, 7, 9]"
+webrecorder__browsertrix,backend/btrixcloud/background_jobs.py,BackgroundJobOps.create_replica_job,[0],"[0, 7, 9]"
+webrecorder__browsertrix,backend/btrixcloud/crawlmanager.py,CrawlManager.create_crawl_job,"[0, 10]","[0, 5, 10]"
+webrecorder__browsertrix,backend/btrixcloud/crawlmanager.py,CrawlManager.create_qa_crawl_job,[0],"[0, 4, 7]"
+webrecorder__browsertrix,backend/btrixcloud/crawlmanager.py,CrawlManager.update_scheduled_job,"[0, 6]","[0, 2, 3, 6, 8]"
+webrecorder__browsertrix,backend/btrixcloud/crawls.py,CrawlOps.update_running_crawl_stats,"[0, 10]","[0, 9, 10]"
+webrecorder__browsertrix,backend/btrixcloud/invites.py,get_hash,"[1, 10]",[10]
+webrecorder__browsertrix,backend/btrixcloud/k8sapi.py,K8sAPI._patch_job,"[0, 1, 2, 3, 4, 6]","[0, 1, 4, 5, 6, 7, 8, 9]"
+webrecorder__browsertrix,backend/btrixcloud/models.py,StorageRef.get_storage_extra_path,[0],"[0, 10]"
+webrecorder__browsertrix,backend/btrixcloud/orgs.py,OrgOps.exec_mins_quota_reached,"[0, 10]","[0, 3, 4, 6, 8, 10]"
+webrecorder__browsertrix,backend/btrixcloud/storages.py,StorageOps.get_org_relative_path,"[0, 10]","[0, 2, 10]"
+webrecorder__browsertrix,backend/btrixcloud/utils.py,parse_jsonl_error_messages,"[1, 4, 5, 10]",[10]
+webrecorder__browsertrix,backend/btrixcloud/utils.py,slug_from_name,"[0, 10]","[0, 2, 7, 10]"
+webrecorder__browsertrix,backend/btrixcloud/utils.py,stream_dict_list_as_csv,[10],[12]
+webrecorder__browsertrix,backend/test_nightly/utils.py,download_file_and_return_hash,"[0, 10]","[0, 1, 4, 7, 8, 10]"

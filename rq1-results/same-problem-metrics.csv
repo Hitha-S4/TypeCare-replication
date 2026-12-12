@@ -1,0 +1,9 @@
+run,metric,top1,top3,top5,denominator
+ours,exact_before,3807,4301,4430,6067
+ours,exact_after,4747,4921,4957,6067
+ours,base_before,4295,4783,4895,6067
+ours,base_after,4917,5087,5146,6067
+authors,exact_before,3807,4281,4408,6067
+authors,exact_after,4748,4902,4936,6067
+authors,base_before,4295,4750,4860,6067
+authors,base_after,4915,5067,5118,6067

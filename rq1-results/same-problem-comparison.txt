@@ -1,0 +1,15 @@
+Fresh full problems: 6585
+Author full problems: 7293
+Intersection: 6067
+correct_num_list differences on intersection: 303
+Author-only problems: 1226
+
+McNemar Top-1:
+before correct / after wrong: 63
+before wrong / after correct: 1075
+two-sided exact p-value: 1.7197e-238
+
+Full-run bootstrap 95% percentile CIs (percent):
+before Top-1: [58.92, 61.31]
+after Top-1: [74.46, 76.54]
+gain in percentage points: [14.46, 16.29]
