@@ -1,0 +1,11 @@
+Thu Nov 12 22:31:37 UTC 2026
+Linux 39431adf3ee7 7.0.12-linuxkit #1 SMP PREEMPT Thu Aug 27 14:02:21 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Python 3.11.13
+pyright 1.1.414
+container-not-git
+typet5_pre_analysis_start=2026-11-12T22:31:44Z
+typet5_pre_analysis_start=2026-11-12T22:31:59Z
+pyright_force_version=1.1.414
+batch_timeout_seconds=3600
+batch_size=250
+resumable_wrapper_pyright=1.1.414

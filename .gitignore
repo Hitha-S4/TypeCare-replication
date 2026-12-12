@@ -29,6 +29,12 @@ BetterTypes4Py/repos/*
 scripts/*
 .gitattributes
 
+# Keep the compact RQ1 result summaries and environment record versioned.
+!rq1-results/fresh-typet5-tables.txt
+!rq1-results/same-problem-comparison.txt
+!rq1-results/full-run-statistics.json
+!rq1-results/environment.txt
+
 # Include requirements
 !requirements.txt
 !prediction/Example/*

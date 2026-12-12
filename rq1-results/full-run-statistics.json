@@ -1,0 +1,23 @@
+{
+  "n": 6585,
+  "before_top1_count": 3959,
+  "after_top1_count": 4971,
+  "before_top1_percent": 60.12,
+  "after_top1_percent": 75.49,
+  "gain_percentage_points": 15.37,
+  "mcnemar_before_correct_after_wrong": 63,
+  "mcnemar_before_wrong_after_correct": 1075,
+  "mcnemar_exact_p_value": 1.719651842210027e-238,
+  "bootstrap_95_ci_before": [
+    58.92,
+    61.31
+  ],
+  "bootstrap_95_ci_after": [
+    74.46,
+    76.54
+  ],
+  "bootstrap_95_ci_gain_points": [
+    14.46,
+    16.29
+  ]
+}
