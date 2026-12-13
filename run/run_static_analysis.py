@@ -1,11 +1,18 @@
 import os
-import libcst as cst
+try:
+    import libcst as cst
+    _BaseTransformer = cst.CSTTransformer
+    _META_DEPS = (cst.metadata.ParentNodeProvider,)
+except ImportError:
+    cst = None
+    _BaseTransformer = object
+    _META_DEPS = ()
 import shutil
 import subprocess
 from logger import logger
 
-class OverrideAnnotationTransformer(cst.CSTTransformer):
-    METADATA_DEPENDENCIES = (cst.metadata.ParentNodeProvider,)  # ParentNodeProvider 추가
+class OverrideAnnotationTransformer(_BaseTransformer):
+    METADATA_DEPENDENCIES = _META_DEPS  # ParentNodeProvider 추가
 
     def __init__(self, target_name: str, annotations: dict, return_annotation: str):
         # 타겟 함수 이름, 인수 주석 및 반환 주석을 초기화

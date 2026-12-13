@@ -1,12 +1,21 @@
 import json
 from pathlib import Path
-import libcst as cst
+try:
+    import libcst as cst
+except ImportError:
+    cst = None
 import ast
 import re, os, csv
-from hityper.typeobject import TypeObject
+try:
+    from hityper.typeobject import TypeObject
+except ImportError:
+    TypeObject = None
 import shutil
 import subprocess
-from typet5.type_check import parse_type_str
+try:
+    from typet5.type_check import parse_type_str
+except ImportError:
+    parse_type_str = None
 
 def remove_prefix_filename(filename):
     filename = filename.split("/repos/")[-1]

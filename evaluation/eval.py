@@ -1,4 +1,25 @@
-from tabulate import tabulate
+try:
+    from tabulate import tabulate
+except ImportError:
+    def tabulate(rows, headers=(), tablefmt="simple", **kwargs):
+        str_headers = [str(h) for h in headers]
+        col_widths = [len(h) for h in str_headers]
+        row_strs = []
+        for r in rows:
+            cells = [str(c) for c in r]
+            for i, c in enumerate(cells):
+                if i < len(col_widths):
+                    col_widths[i] = max(col_widths[i], len(c))
+                else:
+                    col_widths.append(len(c))
+            row_strs.append(cells)
+        lines = []
+        if str_headers:
+            lines.append("  ".join(h.ljust(col_widths[i]) for i, h in enumerate(str_headers)))
+            lines.append("  ".join("-" * col_widths[i] for i in range(len(col_widths))))
+        for r in row_strs:
+            lines.append("  ".join(c.ljust(col_widths[i]) for i, c in enumerate(r)))
+        return "\n".join(lines)
 from collections import defaultdict
 from typet5.type_check import parse_type_str
 

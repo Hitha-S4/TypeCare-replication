@@ -1,8 +1,7 @@
 from pathlib import Path
 
-# Home Path
-HOME_PATH = Path.home()
-ours = HOME_PATH / "TypeCare"
+# Base Project Path: resolves to the TypeCare repository root directory
+ours = Path(__file__).resolve().parent
 
 # Prediction Path
 PRED_PATH = ours / "prediction"

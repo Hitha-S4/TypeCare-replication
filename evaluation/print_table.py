@@ -1,4 +1,35 @@
-from tabulate import tabulate, SEPARATING_LINE
+try:
+    from tabulate import tabulate, SEPARATING_LINE
+except ImportError:
+    SEPARATING_LINE = "---"
+    def tabulate(rows, headers=(), tablefmt="simple", stralign="right"):
+        str_headers = [str(h) for h in headers]
+        col_widths = [len(h) for h in str_headers]
+        row_strs = []
+        for r in rows:
+            if r == SEPARATING_LINE or (isinstance(r, str) and r.startswith("-")):
+                row_strs.append(SEPARATING_LINE)
+                continue
+            cells = [str(c) for c in r]
+            for i, c in enumerate(cells):
+                if i < len(col_widths):
+                    col_widths[i] = max(col_widths[i], len(c))
+                else:
+                    col_widths.append(len(c))
+            row_strs.append(cells)
+        
+        lines = []
+        if str_headers:
+            header_line = "  ".join(h.rjust(col_widths[i]) if stralign == "right" else h.ljust(col_widths[i]) for i, h in enumerate(str_headers))
+            sep_line = "  ".join("-" * col_widths[i] for i in range(len(col_widths)))
+            lines.append(header_line)
+            lines.append(sep_line)
+        for r in row_strs:
+            if r == SEPARATING_LINE:
+                lines.append("  ".join("-" * col_widths[i] for i in range(len(col_widths))))
+            else:
+                lines.append("  ".join(c.rjust(col_widths[i]) if stralign == "right" else c.ljust(col_widths[i]) for i, c in enumerate(r)))
+        return "\n".join(lines)
 
 def extract_top_k(datas): return [datas[0], datas[2], datas[4]]
 
@@ -148,6 +179,7 @@ class PrintTable:
 
         print(tabulate(datas, headers=simple_headers, tablefmt="simple", stralign="right"))
 
+
     def print_categorized_table(self):
         categorized_typegen = self.typegen_analysis.return_categorized_top_k()
         categorized_tiger = self.tiger_analysis.return_categorized_top_k()
@@ -184,3 +216,7 @@ class PrintTable:
         ]
 
         print(tabulate(datas, headers=simple_headers, tablefmt="simple", stralign="right"))
+
+    def print_ablation_table(self):
+        from evaluation.ablation import print_ablation_table
+        print_ablation_table()

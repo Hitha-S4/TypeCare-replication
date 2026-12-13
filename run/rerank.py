@@ -10,7 +10,21 @@ from copy import deepcopy
 import math
 import pickle
 import os
-from Levenshtein import distance as levenshtein_distance
+try:
+    from Levenshtein import distance as levenshtein_distance
+except ImportError:
+    def levenshtein_distance(s1: str, s2: str) -> int:
+        if len(s1) < len(s2):
+            return levenshtein_distance(s2, s1)
+        if len(s2) == 0:
+            return len(s1)
+        prev = list(range(len(s2) + 1))
+        for i, c1 in enumerate(s1):
+            curr = [i + 1]
+            for j, c2 in enumerate(s2):
+                curr.append(min(prev[j + 1] + 1, curr[j] + 1, prev[j] + (c1 != c2)))
+            prev = curr
+        return prev[-1]
 from difflib import SequenceMatcher
 from .make_data import make_data
 import numpy as np
@@ -25,6 +39,35 @@ from utils import remove_prefix_filename, remove_suffix_filename
 
 from .run_static_analysis import run_static_analysis_typet5
 
+@dataclass
+class AblationConfig:
+    """Configuration for RQ2 Component Ablation.
+
+    Configurations:
+      - base: Base Model (Candidate Augmentation: No, Context-Aware Re-Ranking: No)
+      - no_augment: TypeCare without Augmentation (Candidate Augmentation: No, Context-Aware Re-Ranking: Yes)
+      - no_rerank: TypeCare without Re-Ranking (Candidate Augmentation: Yes, Context-Aware Re-Ranking: No)
+      - full: Full TypeCare (Candidate Augmentation: Yes, Context-Aware Re-Ranking: Yes)
+    """
+    name: str = "full"
+    candidate_augmentation: bool = True
+    context_rerank: bool = True
+    static_analysis: bool = True
+
+    @classmethod
+    def from_mode(cls, mode: str) -> "AblationConfig":
+        m = str(mode).lower().replace("-", "_").replace(" ", "_")
+        if m in ("base", "base_model"):
+            return cls(name="base", candidate_augmentation=False, context_rerank=False, static_analysis=False)
+        elif m in ("no_augment", "no_augmentation", "without_augment", "without_augmentation", "rerank_only"):
+            return cls(name="no_augment", candidate_augmentation=False, context_rerank=True, static_analysis=True)
+        elif m in ("no_rerank", "no_reranking", "without_rerank", "without_reranking", "augment_only"):
+            return cls(name="no_rerank", candidate_augmentation=True, context_rerank=False, static_analysis=False)
+        elif m in ("full", "full_typecare", "typecare"):
+            return cls(name="full", candidate_augmentation=True, context_rerank=True, static_analysis=True)
+        else:
+            raise ValueError(f"Unknown ablation mode: {mode}. Expected 'base', 'no_augment', 'no_rerank', or 'full'")
+
 STATIC_CLASSIFICATION = False
 
 ONLY_STATIC_ANALYSIS = False
@@ -32,6 +75,15 @@ STATIC_ANALYSIS = True
 CONTEXT_SCORE = True
 CONTEXT_CANDIDATE = True
 USE_CACHE = False
+
+def set_ablation_mode(mode: str) -> AblationConfig:
+    """Set global ablation flags based on mode: 'base', 'no_augment', 'no_rerank', or 'full'."""
+    global CONTEXT_CANDIDATE, CONTEXT_SCORE, STATIC_ANALYSIS
+    cfg = AblationConfig.from_mode(mode)
+    CONTEXT_CANDIDATE = cfg.candidate_augmentation
+    CONTEXT_SCORE = cfg.context_rerank
+    STATIC_ANALYSIS = cfg.static_analysis
+    return cfg
 
 def collect_returns(tree: ast.AST) -> List[ast.Return]:
     return_nodes = []
@@ -663,6 +715,83 @@ class AnalysisResult:
         return 0
         # return sort_tuple
 
+def make_comparator(context_rerank: bool = True, static_analysis: bool = True):
+    def compare(x, y):
+        x_analysis_result = x.analysis_result
+        y_analysis_result = y.analysis_result
+
+        if context_rerank:
+            if x.num >= 20 and y.num < 20:
+                return -1
+            if y.num >= 20 and x.num < 20:
+                return 1
+
+        x_err_num = len(x_analysis_result)
+        y_err_num = len(y_analysis_result)
+
+        x_has_undefined = x.has_undefined_variable()
+        y_has_undefined = y.has_undefined_variable()
+
+        if static_analysis:
+            if x_has_undefined and (not y_has_undefined):
+                return 1
+            elif (not x_has_undefined) and y_has_undefined:
+                return -1
+
+        x_severe_num = x.count_severe_error()
+        y_severe_num = y.count_severe_error()
+
+        if static_analysis:
+            if x_severe_num < y_severe_num:
+                return -1
+            elif x_severe_num > y_severe_num:
+                return 1
+
+        if context_rerank:
+            x_total_score = 0.0
+            y_total_score = 0.0
+            for i, (x_pred, y_pred) in enumerate(zip(x.pred, y.pred)):
+                if x_pred is None or y_pred is None:
+                    continue
+
+                if str(x_pred) != str(y_pred):
+                    if x.params[i] == '__RET__' and not x.is_property:
+                        func_name = x.func_name.split(".")[-1]
+                        x_score = fine_type_score(x.ret_counter, x.ctx_types, x.target_ctx_types, func_name, str(x_pred), x.ret_clf, is_return=True)
+                        y_score = fine_type_score(y.ret_counter, x.ctx_types, x.target_ctx_types, func_name, str(y_pred), x.ret_clf, is_return=True)
+                        x_total_score += x_score
+                        y_total_score += y_score
+                    else:
+                        x_score = fine_type_score(x.param_counter, x.ctx_types, x.target_ctx_types, x.params[i], str(x_pred), x.clf)
+                        y_score = fine_type_score(y.param_counter, x.ctx_types, x.target_ctx_types, y.params[i], str(y_pred), x.clf)
+                        x_total_score += x_score
+                        y_total_score += y_score
+
+                        if x_score == 0 and y_score == 0 and x.is_property:
+                            x_score = fine_type_score(x.ret_counter, x.ctx_types, x.target_ctx_types, str(x_pred), str(x_pred), x.ret_clf, is_return=True)
+                            y_score = fine_type_score(y.ret_counter, x.ctx_types, x.target_ctx_types, str(y_pred), str(y_pred), x.ret_clf, is_return=True)
+                            x_total_score += x_score
+                            y_total_score += y_score
+
+            if x_total_score < y_total_score:
+                return 1
+            elif x_total_score > y_total_score:
+                return -1
+
+        if static_analysis:
+            if x_err_num < y_err_num:
+                return -1
+            elif x_err_num > y_err_num:
+                return 1
+
+        if x.num < y.num:
+            return -1
+        elif x.num > y.num:
+            return 1
+        return 0
+
+    return compare
+
 def revise_any_rank(after_solution_list):
     idx_no_any = -1
     any_idx_list = []
@@ -728,7 +857,7 @@ def normalized_shannon_entropy(lst):
     
     return H / H_max 
 
-def check_var_change(solution_list, param_counter, ret_counter, funcname, clf, ret_clf):
+def check_var_change(solution_list, param_counter, ret_counter, funcname, clf, ret_clf, cmp_fn=None):
     minimum_solutions = []
     if not solution_list:
         return solution_list, []
@@ -925,7 +1054,9 @@ def check_var_change(solution_list, param_counter, ret_counter, funcname, clf, r
 
         try:
             shutil.copy(str(first_solution.proj_path / first_solution.file_path), str(first_solution.proj_path / first_solution.file_path) + '.bak')
-            with Pool() as pool:
+            # Cap worker count to prevent OOM from too many parallel Pyright (Node.js) processes
+            _pool_workers = min(4, max(1, len(run_info_list)))
+            with Pool(processes=_pool_workers) as pool:
                 pool.map(run_static_analysis_typet5, run_info_list)
         finally:
             if os.path.exists(str(first_solution.proj_path / first_solution.file_path) + '.bak'):
@@ -982,7 +1113,7 @@ def check_var_change(solution_list, param_counter, ret_counter, funcname, clf, r
 
 
     updated_solution_list = new_solutions + solution_list
-    updated_solution_list.sort(key=cmp_to_key(AnalysisResult.compare))
+    updated_solution_list.sort(key=cmp_to_key(cmp_fn or AnalysisResult.compare))
 
 
     return updated_solution_list, correct_num
@@ -996,7 +1127,11 @@ def return_rerank(solution_list, proj_path, file_path, func_name, params, param_
     if function_body is None:
         return solution_list, None
 
-    if isinstance(function_body.body[0], (ast.Pass, ast.Ellipsis)):
+    first_stmt = function_body.body[0]
+    _is_stub = isinstance(first_stmt, ast.Pass) or \
+               (isinstance(first_stmt, ast.Constant) and first_stmt.value is ...) or \
+               (hasattr(ast, 'Ellipsis') and isinstance(first_stmt, ast.Ellipsis))
+    if _is_stub:
         return solution_list, None
     if function_body.decorator_list:
         for deco in function_body.decorator_list:
@@ -1179,11 +1314,18 @@ def return_rerank(solution_list, proj_path, file_path, func_name, params, param_
         return [solution] + solution_list, correct_num
 
 
-def rerank(proj_path, file_path, result_path, func_name, expects, before_solutions, analysis_results, preds, params, param_counter, ret_counter, is_property, ctx_types, target_ctx_types, total_preds, clf, ret_clf):
-    # start_time = time.time()
-    
-    after_solutions = []
+def rerank(proj_path, file_path, result_path, func_name, expects, before_solutions, analysis_results, preds, params, param_counter, ret_counter, is_property, ctx_types, target_ctx_types, total_preds=None, clf=None, ret_clf=None, ablation_config: Optional[AblationConfig] = None):
+    # Determine active configuration for ablation
+    if ablation_config is not None:
+        cand_aug = ablation_config.candidate_augmentation
+        ctx_rerank = ablation_config.context_rerank
+        stat_analysis = ablation_config.static_analysis
+    else:
+        cand_aug = CONTEXT_CANDIDATE
+        ctx_rerank = CONTEXT_SCORE
+        stat_analysis = STATIC_ANALYSIS
 
+    after_solutions = []
     solution_list = []
 
     for before_sol, analysis_result, pred in zip(before_solutions, analysis_results, preds):
@@ -1208,24 +1350,22 @@ def rerank(proj_path, file_path, result_path, func_name, expects, before_solutio
             )
         )
 
-    solution_list.sort(key=cmp_to_key(AnalysisResult.compare))
-
+    cmp_fn = make_comparator(context_rerank=ctx_rerank, static_analysis=stat_analysis)
+    if ctx_rerank or stat_analysis:
+        solution_list.sort(key=cmp_to_key(cmp_fn))
 
     correct_num = []
     if not ONLY_STATIC_ANALYSIS:
-        
-        if STATIC_ANALYSIS:
+        if stat_analysis and ctx_rerank:
             solution_list, ret_correct_num = return_rerank(solution_list, proj_path, file_path, func_name, params, param_counter, ret_counter, clf, ret_clf)
         else:
             ret_correct_num = None
-        # print("---")
-        if CONTEXT_CANDIDATE:
-            solution_list, correct_num = check_var_change(solution_list, param_counter, ret_counter, func_name, clf, ret_clf)
 
+        if cand_aug:
+            solution_list, correct_num = check_var_change(solution_list, param_counter, ret_counter, func_name, clf, ret_clf, cmp_fn=cmp_fn)
 
         if ret_correct_num:
             correct_num.append(ret_correct_num)
-
 
     if STATIC_CLASSIFICATION:
         new_solution_list = []
@@ -1234,13 +1374,9 @@ def rerank(proj_path, file_path, result_path, func_name, expects, before_solutio
             if len(sol.analysis_result) == 0:
                 new_solution_list.append(sol)
 
-        
         after_solutions = new_solution_list
-
-
     else:
         after_solutions = solution_list
-
 
     return after_solutions, correct_num
 

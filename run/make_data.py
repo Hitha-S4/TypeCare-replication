@@ -1,5 +1,23 @@
-from Levenshtein import distance as levenshtein_distance
-from Levenshtein import jaro_winkler
+try:
+    from Levenshtein import distance as levenshtein_distance
+    from Levenshtein import jaro_winkler
+except ImportError:
+    from difflib import SequenceMatcher
+    def levenshtein_distance(s1: str, s2: str) -> int:
+        if len(s1) < len(s2):
+            return levenshtein_distance(s2, s1)
+        if len(s2) == 0:
+            return len(s1)
+        prev = list(range(len(s2) + 1))
+        for i, c1 in enumerate(s1):
+            curr = [i + 1]
+            for j, c2 in enumerate(s2):
+                curr.append(min(prev[j + 1] + 1, curr[j] + 1, prev[j] + (c1 != c2)))
+            prev = curr
+        return prev[-1]
+
+    def jaro_winkler(s1: str, s2: str) -> float:
+        return SequenceMatcher(None, s1, s2).ratio()
 from typet5.type_check import parse_type_str
 
 def normalize_type_str(type_str):

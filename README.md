@@ -246,6 +246,28 @@ TypeGen           65.4%          73.4%          75.0%           71.6%          7
 ... (continue with the rest of the results)
 ```
 
+### RQ2 — Component Ablation Study
+
+To evaluate the component contributions of **Context-Aware Re-Ranking** and **Candidate Augmentation** (Table 7), run:
+
+```bash
+# Print the 4-way ablation table and summary
+python -m evaluation.ablation --summary
+
+# Or evaluate via the analysis runner:
+python -m analysis.run --evaluate-ablation
+
+# Export to Markdown or LaTeX format:
+python -m evaluation.ablation --markdown
+python -m evaluation.ablation --latex
+
+# Run a specific ablation configuration on an analysis tool:
+python -m analysis.run --tool=example --ablation=<base|no_augment|no_rerank|full>
+
+# Or run the complete 4-way ablation pipeline:
+python -m analysis.run --tool=example --ablation=all
+```
+
 ## Reproduction Guide
 
 **Note: This process may take some time**
