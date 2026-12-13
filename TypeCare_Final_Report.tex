@@ -1,0 +1,527 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1em}
+
+\newcommand{\teaminput}[1]{\textcolor{red!75!black}{\textbf{[TEAM INPUT REQUIRED: #1]}}}
+\newcommand{\fillin}[1]{\textcolor{red!75!black}{[fill: #1]}}
+\newcommand{\pp}{\,\text{pp}}
+\newcommand{\toolname}{TypeCare}
+
+\title{\vspace{-1.2em}\textbf{Reproducing TypeCare for Python Type Inference:}\\
+A TypeT5 Replication and Component Extensions}
+\author{
+  Anshula Aithal \and Hitha Srinivas \and Anvita Manne\\
+  \small CS 520 Project Team
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small\color{red!75!black}
+\textbf{Working draft.} Red bracketed fields are intentionally unresolved.
+RQ2 and RQ3 results, authorship, and contributions still require team verification.
+RQ4 results below summarize the team's CodeBERT experiment.
+Do not submit this draft as final until all placeholders and team contributions
+have been checked.
+\end{center}
+
+\begin{abstract}
+Learning-based Python type inference can produce plausible candidates while missing
+rare, project-specific, or structurally complex types. TypeCare addresses this problem
+with model-agnostic post-processing that combines static-analysis evidence, code-usage
+similarity, re-ranking, and candidate augmentation. We replicate the TypeT5 portion of
+TypeCare's evaluation and extend the study through component ablation (RQ2), type-category
+analysis (RQ3), and an optional alternative context representation (RQ4). In our fresh
+TypeT5 run, exact Top-1 whole-signature accuracy increased from 60.1\% to 75.5\%
+(+15.4 percentage points) over 6,585 functions; exact per-type accuracy increased from
+72.2\% to 81.8\% over 13,729 parameter/return targets. On the 6,067 functions shared
+with the authors' released result, our whole-signature Top-1 was 62.75\% before and
+78.24\% after, compared with 62.75\% and 78.26\% in the authors' output. The 1,226
+author-only functions are absent from the current transformed prediction input.
+Our RQ4 CodeBERT experiment on TypeGen and Tiger shows lower Top-1 but higher Top-3
+and Top-5 than full TypeCare.
+\end{abstract}
+
+\section{Introduction}
+Python's gradual typing ecosystem makes annotations useful for readability, static
+checking, and maintenance, but adding reliable annotations to an existing codebase is
+labor intensive. Learning-based systems such as TypeT5 predict types from code context,
+yet can miss rare and project-specific types. TypeCare proposes a complementary
+approach: retain the base model's candidates and improve them using program analysis and
+relationships among code elements, rather than retraining the inference model
+\cite{oh2026typecare,wei2023typet5}.
+
+Our project asks whether the reported TypeCare improvement can be reproduced and what
+drives or conditions that improvement:
+\begin{itemize}
+  \item \textbf{RQ1 (replication):} Does TypeCare reproduce its reported improvement
+  when its TypeT5 pipeline is rerun?
+  \item \textbf{RQ2 (extension):} How much do context-aware re-ranking and candidate
+  augmentation contribute individually and together?
+  \item \textbf{RQ3 (extension):} Does the improvement vary across elementary,
+  parameterized, and user-defined types?
+  \item \textbf{RQ4 (optional extension):} Can a learned code-context representation
+  improve on the original hand-crafted usage-similarity representation?
+\end{itemize}
+
+For RQ1, TypeCare improved exact whole-function Top-1 from 60.1\% to 75.5\% in our
+fresh 6,585-function run. The corresponding per-type result increased from 72.2\% to
+81.8\%. These are different metrics: a function is correct in the former only when its
+entire signature is correct, while the latter scores each parameter and return type
+separately. On the identical 6,067-function intersection with the authors' output, our
+Top-1 whole-signature result is nearly identical to theirs (78.24\% versus 78.26\%
+after TypeCare). A paired exact McNemar test on our fresh run found 1,075
+baseline-wrong/TypeCare-correct cases and 63 regressions ($p=1.72\times10^{-238}$).
+The 95\% bootstrap interval for the Top-1 gain is 14.46--16.29 percentage points.
+
+\paragraph{RQ4 finding.}
+On 2,687 TypeGen and 2,687 Tiger problems, replacing TypeCare's original
+context-overlap feature with CodeBERT similarity lowered Top-1 by 3.1 and 2.4
+percentage points, respectively, relative to full TypeCare, while raising Top-3 by
+0.9 and 1.1 points and Top-5 by 1.6 and 2.1 points. The existing RandomForest was
+used without retraining.
+
+\teaminput{Insert one concise, evidence-based answer for RQ2 and RQ3 from the
+teammates' final outputs.}
+
+This study contributes (1) a process-isolated TypeT5 replication with zero skipped
+analysis cases, (2) a same-problem comparison that separates result agreement from
+artifact-coverage differences, and (3) extension experiments designed to isolate
+TypeCare components and test category-level behavior. We use the word
+\emph{replication} for the executed TypeT5 experiment, not for a complete rerun of all
+three base models in the original paper.
+
+\section{Background and Related Work}
+\toolname{} is a model-agnostic refinement technique for type inference. Its re-ranking
+component uses static type-checker alarms and code-usage similarity to order candidate
+types. Its augmentation component adds plausible candidates for uncertain parameters,
+using information from similar variables in the program \cite{oh2026typecare}. The
+paper evaluates it with TypeT5, Tiger, and TypeGen, reporting gains on single-variable
+prediction and TypeT5 function-signature prediction.
+
+TypeT5 treats type prediction as code infilling with a sequence-to-sequence model and
+uses static analysis to build contextual inputs \cite{wei2023typet5}. Other recent
+systems use deep similarity learning (Type4Py), search-based validation (TypeWriter),
+generative prompting (TypeGen), or a generation-then-ranking design (Tiger)
+\cite{mir2022type4py,pradel2020typewriter,peng2023typegen,wang2025tiger}. These
+systems motivate post-processing that can improve predictions without changing the
+underlying model. The ManyTypes4Py benchmark provides a broad collection of Python
+projects and type annotations for type-inference research \cite{mir2021manytypes4py}.
+
+Our RQ1 differs from merely evaluating the released output: we reran TypeT5 Pyright
+pre-analysis and TypeCare analysis, while retaining the authors' supplied baseline
+predictions and trained similarity models. RQ2 and RQ3 test the component and category
+claims using the project plan's ablation and type-category designs. The optional RQ4 experiment evaluates an alternative context representation on
+TypeGen and Tiger.
+
+\section{Replication}
+\subsection{Methodology}
+\paragraph{Target and data.}
+We replicate the TypeT5 portion of Oh and Oh's TypeCare evaluation
+\cite{oh2026typecare}. The official precomputed release supplied the transformed TypeT5
+predictions and trained TypeCare similarity models; the BetterTypes4Py test projects
+supplied source code for Pyright pre-analysis. We did not retrain TypeT5 or the
+similarity models. This is a replication of the post-processing experiment with
+independently regenerated static-analysis results, not a from-scratch model-training
+replication.
+
+\paragraph{Pipeline and environment.}
+The pipeline (1) loads each transformed TypeT5 prediction record, (2) annotates a
+project copy with candidate types and runs Pyright to record type-checker outcomes,
+(3) applies TypeCare re-ranking and augmentation, and (4) evaluates the ordered
+candidate lists. We used the repository's Docker-based Linux/AMD64 environment, Python
+3.11.13, and Pyright 1.1.414. The pre-analysis produced 7,293 \texttt{info.json} and
+7,293 \texttt{removed.json} records. The current analysis loader produced a fresh
+evaluation set of 6,585 functions. To avoid a long-run memory failure in the released
+analysis loop, we used an external process-isolated batch wrapper with 200 problems
+per batch; all batches completed, and none was skipped. No TypeCare source logic was
+changed for this run. The scripts, artifact-acquisition commands, and generated RQ1
+evidence are in the public replication repository
+(\url{https://github.com/Hitha-S4/TypeCare-replication}), principally
+\texttt{rq1-results/rq1\_batch\_analysis.py},
+\texttt{rq1-results/compare\_typet5\_runs.py}, and
+\texttt{RQ1\_REPLICATION.md}.
+
+\paragraph{Measures.}
+We report exact and base-match Top-$k$ accuracy at $k\in\{1,3,5\}$. Exact matching
+normalizes predicted and expected types before comparison. Base matching accepts a
+prediction when its outer/base type agrees, even if nested type arguments differ.
+Whole-function signature accuracy counts a function only when the complete signature
+is correct; per-type accuracy counts parameter and return targets independently.
+Consequently, these denominators and percentages are not interchangeable.
+
+\paragraph{Author-output comparison and statistics.}
+We matched results by normalized \texttt{(repo\_name, file\_path, target)} keys and
+computed metrics on the intersection only. This avoids comparing runs over different
+sets of functions. We also counted discrepancies in the saved correctness-index lists.
+For the fresh-run Top-1 before/after comparison, we used exact two-sided McNemar's test
+on paired function outcomes. We estimated percentile 95\% confidence intervals by
+resampling the 6,585 functions with replacement 10,000 times using seed 520. These
+intervals describe the function-level sample under an independent-resampling
+assumption; project-level clustering may make them optimistic.
+
+\subsection{Results}
+\paragraph{Fresh-run results.}
+Table~\ref{tab:fresh} separates whole-signature accuracy from per-type accuracy.
+On the full fresh run, exact whole-signature Top-1 rose by 15.37 percentage points.
+On the per-type metric, it rose by 9.64 percentage points. The paper's Table 3 reports
+TypeT5 single-variable exact Top-1 as 71.4\% before and 81.0\% after TypeCare
+(+9.6 percentage points). Our per-type values are 72.2\% and 81.8\%, also a
+9.6-point gain; the post-TypeCare result is 0.8 points above the paper's published
+value. The repository README's example table reports 80.9\% for the paper artifact,
+0.1 points below the article's Table 3; we use the published article as the primary
+reference and disclose the artifact-documentation discrepancy.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Fresh TypeT5 results. Gains are absolute percentage points. Whole-function and
+per-type results have different denominators.}
+\label{tab:fresh}
+\begin{tabular}{lllrrrc}
+\toprule
+Unit & Match & Top-$k$ & Before & After & Gain & $N$ \\
+\midrule
+Function signature & Exact & 1 & 60.1\% & 75.5\% & +15.4 & 6,585 \\
+Function signature & Exact & 3 & 67.9\% & 78.3\% & +10.4 & 6,585 \\
+Function signature & Exact & 5 & 70.0\% & 78.8\% & +8.8 & 6,585 \\
+Function signature & Base & 1 & 68.4\% & 78.4\% & +10.0 & 6,585 \\
+Function signature & Base & 3 & 76.2\% & 81.2\% & +5.0 & 6,585 \\
+Function signature & Base & 5 & 78.1\% & 82.2\% & +4.1 & 6,585 \\
+\midrule
+Parameter/return type & Exact & 1 & 72.2\% & 81.8\% & +9.6 & 13,729 \\
+Parameter/return type & Exact & 3 & 78.1\% & 83.7\% & +5.6 & 13,729 \\
+Parameter/return type & Exact & 5 & 79.8\% & 84.3\% & +4.5 & 13,729 \\
+Parameter/return type & Base & 1 & 78.8\% & 86.0\% & +7.2 & 13,729 \\
+Parameter/return type & Base & 3 & 84.5\% & 87.9\% & +3.4 & 13,729 \\
+Parameter/return type & Base & 5 & 86.1\% & 88.7\% & +2.6 & 13,729 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Same-problem comparison and coverage.}
+The authors' output contains 7,293 functions and our fresh output 6,585; 6,067 keys
+are shared. Thus 1,226 author functions are author-only, while 518 functions are
+fresh-only. All 1,226 author-only keys are absent from the current
+\texttt{transformed\_result.json}, rather than being explained by the \texttt{src/}
+fallback or missing \texttt{info.json}. On the shared set, both outputs have 3,807
+exact baseline Top-1 successes (62.75\%); the authors' TypeCare output has 4,748
+successes (78.26\%), and ours has 4,747 (78.24\%). Table~\ref{tab:intersection}
+shows the complete exact Top-$k$ counts. Although the Top-1 outputs are nearly equal,
+303 shared keys have different saved correctness-index lists, so the two serialized
+outputs are not identical on every function.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Exact whole-function counts on the 6,067-function intersection.}
+\label{tab:intersection}
+\begin{tabular}{llrrr}
+\toprule
+Output & Stage & Top-1 & Top-3 & Top-5 \\
+\midrule
+Authors & Before & 3,807 (62.75\%) & 4,281 (70.58\%) & 4,408 (72.63\%) \\
+Authors & After  & 4,748 (78.26\%) & 4,902 (80.80\%) & 4,936 (81.37\%) \\
+Fresh   & Before & 3,807 (62.75\%) & 4,301 (70.91\%) & 4,430 (73.02\%) \\
+Fresh   & After  & 4,747 (78.24\%) & 4,921 (81.12\%) & 4,957 (81.71\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statistical evidence.}
+On the 6,585 fresh functions, TypeCare changed 1,075 baseline-wrong cases to correct
+and changed 63 baseline-correct cases to wrong. The exact two-sided McNemar result is
+$p=1.72\times10^{-238}$. The 95\% bootstrap intervals are 58.92--61.31\% for baseline
+Top-1, 74.46--76.54\% after TypeCare, and +14.46 to +16.29 percentage points for the
+gain. The evidence supports a positive paired improvement on this evaluation set; it
+does not imply every function improves or eliminate threats from selection and
+project-level dependence.
+
+\section{Extension}
+\subsection{Methodology}
+\paragraph{RQ2: component ablation.}
+The planned four configurations are the base model, TypeCare without augmentation,
+TypeCare without context-aware re-ranking, and full TypeCare. The comparison should
+hold the base predictions, evaluation records, static-analysis inputs, and metrics
+constant so that each contrast isolates a component. Report exact matching and the
+same Top-$k$ measures used in RQ1. The team must document the implemented feature
+switches, any code changes, the evaluated denominator, and whether the same cases
+completed in all configurations.
+
+\teaminput{RQ2: specify actual data split, counts per condition, implementation
+commit/files, any deviations from the planned four-way ablation, statistical test,
+and artifact locations.}
+
+\paragraph{RQ3: type-category analysis.}
+The planned analysis partitions targets into elementary/built-in, parameterized, and
+user-defined types, following the available ManyTypes4Py category labels. For each
+category, compare the base model with full TypeCare under the same exact Top-$k$
+definition. Report each category's sample count and both its before/after accuracy;
+also state how examples without a category label or with ambiguous labels were handled.
+The RQ1 sample must not be presented as the RQ3 category evaluation unless it actually
+contains and uses those category labels.
+
+\teaminput{RQ3: insert dataset/version, category definitions, $N$ per category,
+before/after Top-$k$ table, uncertainty/statistics, and any excluded records.}
+
+\paragraph{RQ4: alternative context representation (optional).}
+Our experiment replaces the original context-overlap feature
+(\texttt{ctx\_sim}) with cosine similarity between CodeBERT embeddings
+(\texttt{microsoft/codebert-base}) of serialized usage-context elements. The feature
+is substituted at inference time; the existing RandomForest ranker and the other
+TypeCare features remain unchanged, and the ranker is not retrained on embedding
+features. Thus, the comparison evaluates a drop-in feature replacement, not a
+retrained embedding-based model. Context elements are serialized as text, encoded
+with CodeBERT, mean-pooled, and L2-normalized; cosine similarity is computed as the
+dot product of the normalized vectors. Embeddings are cached during inference, which
+ran on CPU. TypeGen and Tiger were each evaluated on 2,687 problems. The original
+feature formula divides the context-set intersection size by the smaller set size,
+which is an overlap coefficient.
+
+\subsection{Results}
+\paragraph{RQ2.}
+\teaminput{State whether re-ranking and augmentation each contribute, give the measured
+effect sizes with units and uncertainty, and cite the table/CSV and script that
+reproduce the claim.}
+
+\paragraph{RQ3.}
+\teaminput{State which category benefits most and least, with per-category sample sizes,
+before/after values, gains, and evidence supporting the comparison.}
+
+\paragraph{RQ4.}
+Table~\ref{tab:rq4} summarizes the results. Relative to full TypeCare, CodeBERT has
+lower Top-1 on both tools but higher Top-3 and Top-5.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{RQ4 Top-$k$ accuracy on TypeGen and Tiger ($N=2{,}687$ each).}
+\label{tab:rq4}
+\begin{tabular}{llrrrr}
+\toprule
+Tool & Configuration & Top-1 & Top-3 & Top-5 & $N$ \\
+\midrule
+TypeGen & Base model & 65.4\% & 73.4\% & 75.0\% & 2,687 \\
+TypeGen & Full TypeCare & 73.6\% & 79.0\% & 80.1\% & 2,687 \\
+TypeGen & CodeBERT replacement & 70.5\% & 79.9\% & 81.7\% & 2,687 \\
+\midrule
+Tiger & Base model & 67.8\% & 78.0\% & 80.2\% & 2,687 \\
+Tiger & Full TypeCare & 78.1\% & 83.7\% & 85.0\% & 2,687 \\
+Tiger & CodeBERT replacement & 75.7\% & 84.8\% & 87.1\% & 2,687 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For TypeGen, CodeBERT changes Top-1/3/5 by $-3.1/+0.9/+1.6\pp$ versus full
+TypeCare. For Tiger, the changes are $-2.4/+1.1/+2.1\pp$. Both tools show the same
+Top-$k$ trade-off: CodeBERT has lower Top-1 accuracy and higher Top-3 and Top-5
+accuracy than full TypeCare.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Required extension results. Replace every red field with values reproduced
+from the teammates' committed artifacts.}
+\label{tab:extension}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+RQ & Conditions / categories & Sample count & Primary result and evidence \\
+\midrule
+RQ2 & Base; no augmentation; no re-ranking; full & \fillin{$N$/condition} &
+\fillin{Top-$k$, contrasts, uncertainty} \\
+RQ3 & Elementary; parameterized; user-defined & \fillin{$N$/category} &
+\fillin{before/after metrics and gains} \\
+RQ4 & Original overlap vs.\ CodeBERT & 2,687 per tool &
+Top-1 lower, Top-3/5 higher (Table~\ref{tab:rq4}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion and Threats to Validity}
+\paragraph{Interpretation.}
+RQ1 reproduces the direction and approximate magnitude of TypeCare's TypeT5
+improvement on both per-type and whole-signature evaluation. The strongest comparison
+is on shared functions: the authors' and fresh outputs differ by one Top-1 success
+(78.26\% versus 78.24\%). The apparently larger fresh-run whole-signature gain
+(+15.4 points) than the paper's reported single-variable gain (+9.6 points) is not
+a like-for-like comparison: one is complete signatures and the other is individual
+types. On the paper-aligned per-type metric, our gain is +9.6 points.
+
+\paragraph{Coverage and measurement.}
+The 7,293-versus-6,585 count difference is an evaluation-coverage mismatch, not an
+accuracy decline. All 1,226 author-only functions are absent from the current
+transformed prediction file, which prevents the current loader from evaluating them.
+The 303 shared cases with different correctness-index lists also indicate some
+artifact or preprocessing disagreement. We mitigate these issues by reporting
+denominators explicitly, analyzing the shared-key intersection, and publishing the
+per-case diagnostics. However, the key match does not establish that every
+preprocessing decision is identical.
+
+Exact and base match operationalize correctness differently; base match can credit a
+prediction with the right outer type but wrong type arguments. Per-type scoring can
+also hide cases where one component of a signature is wrong. We therefore label all
+metrics and avoid comparing percentages with different units or denominators.
+
+\paragraph{RQ4 results and interpretation.}
+The TypeGen and Tiger results show a consistent trade-off: the CodeBERT replacement
+lowers Top-1 relative to full TypeCare, while increasing Top-3 and Top-5 on both
+tools (Table~\ref{tab:rq4}). Since the RandomForest was trained with the original
+overlap-coefficient feature and was not retrained, this experiment evaluates a
+drop-in replacement under the existing ranker. These TypeGen/Tiger results are
+separate from our TypeT5 whole-signature replication and should not be directly
+compared with its percentages.
+
+\paragraph{Internal and external validity.}
+Our baseline predictions and learned similarity models come from the authors'
+release, so this is not an independent training replication. A single TypeT5 run and
+the current transformed records may not represent other models, datasets, or Python
+projects. Pyright version, environment, package state, and benchmark snapshots may
+affect the generated analysis. The exact-key comparison, recorded environment,
+process-isolated batches, and zero-skipped-batch report reduce but do not eliminate
+these risks. McNemar's test and the bootstrap treat functions as paired observations;
+functions from the same repository may be correlated, and the reported function-level
+bootstrap does not cluster by repository. RQ2 and RQ3 conclusions remain unsupported
+until the marked result fields are replaced with verified outputs.
+
+\paragraph{Lessons from replication.}
+The supplied example and precomputed artifacts made initial setup and baseline
+inspection straightforward. The full rerun was harder: Pyright preprocessing was
+long-running, and the TypeT5 analysis accumulated project-level caches until a
+full-run process ran out of memory. A resumable process-isolated wrapper allowed
+analysis to finish in bounded batches without changing TypeCare's reranking logic.
+Similarity-model retraining was not successful: the released training path produced
+empty training data due to data-construction/path defects, a corrected diagnostic
+attempt encountered a Docker shared-memory \texttt{BrokenPipeError}, and a sequential
+fallback was impractical. We therefore restored and used the authors' released
+similarity models; the retraining blocker is documented rather than presented as a
+successful retraining result. Clearer artifact versioning, tested training commands,
+and smaller independently runnable analysis units would have made the artifact easier
+to reproduce.
+
+\section{Conclusion}
+Our fresh TypeT5 replication found that TypeCare improves exact Top-1 accuracy by
+15.37 points for complete signatures and 9.64 points for individual parameter/return
+types. On 6,067 shared functions, our post-TypeCare whole-signature accuracy was
+78.24\%, nearly matching the authors' 78.26\%. Coverage differs because 1,226
+functions in the authors' result are missing from the current transformed prediction
+input. Separately, our RQ4 results on TypeGen and Tiger show CodeBERT Top-3/5 gains
+of 0.9/1.6 and 1.1/2.1 percentage points, respectively, alongside Top-1 drops of
+3.1 and 2.4 points relative to full TypeCare. The results show a consistent
+precision-recall trade-off under the existing, non-retrained ranker.
+
+\teaminput{Add one short final sentence summarizing the verified RQ2 and RQ3 findings.}
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{oh2026typecare}
+Wonseok Oh and Hakjoo Oh.
+\newblock 2026.
+\newblock TypeCare: Boosting Python Type Inference Models via Context-Aware
+Re-Ranking and Augmentation.
+\newblock In \emph{Proceedings of the 48th IEEE/ACM International Conference on
+Software Engineering (ICSE 2026)}.
+\newblock \href{https://doi.org/10.1145/3744916.3773213}
+{doi:10.1145/3744916.3773213}.
+
+\bibitem{wei2023typet5}
+Jiayi Wei, Greg Durrett, and Isil Dillig.
+\newblock 2023.
+\newblock TypeT5: Seq2seq Type Inference Using Static Analysis.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}.
+\newblock \href{https://arxiv.org/abs/2303.09564}{arXiv:2303.09564}.
+
+\bibitem{mir2022type4py}
+Amir M. Mir, Evaldas Lato{\v{s}}kinas, Sebastian Proksch, and Georgios Gousios.
+\newblock 2022.
+\newblock Type4Py: Practical Deep Similarity Learning-Based Type Inference for
+Python.
+\newblock In \emph{Proceedings of the 44th International Conference on Software
+Engineering (ICSE 2022)}, 2241--2252.
+\newblock \href{https://doi.org/10.1145/3510003.3510124}
+{doi:10.1145/3510003.3510124}.
+
+\bibitem{pradel2020typewriter}
+Michael Pradel, Georgios Gousios, Jason Liu, and Satish Chandra.
+\newblock 2020.
+\newblock TypeWriter: Neural Type Prediction with Search-Based Validation.
+\newblock In \emph{Proceedings of the 28th ACM Joint Meeting on European Software
+Engineering Conference and Symposium on the Foundations of Software Engineering
+(ESEC/FSE 2020)}, 209--220.
+\newblock \href{https://doi.org/10.1145/3368089.3409715}
+{doi:10.1145/3368089.3409715}.
+
+\bibitem{mir2021manytypes4py}
+Amir M. Mir, Evaldas Latoskinas, and Georgios Gousios.
+\newblock 2021.
+\newblock ManyTypes4Py: A Benchmark Python Dataset for Machine Learning-Based Type
+Inference.
+\newblock In \emph{Proceedings of the 18th IEEE/ACM International Conference on
+Mining Software Repositories (MSR 2021)}, 585--589.
+\newblock \href{https://doi.org/10.1109/MSR52588.2021.00079}
+{doi:10.1109/MSR52588.2021.00079}.
+
+\bibitem{peng2023typegen}
+Yun Peng, Chaozheng Wang, Wenxuan Wang, Cuiyun Gao, and Michael R. Lyu.
+\newblock 2023.
+\newblock Generative Type Inference for Python.
+\newblock In \emph{Proceedings of the 38th IEEE/ACM International Conference on
+Automated Software Engineering (ASE 2023)}, 988--999.
+\newblock \href{https://doi.org/10.1109/ASE56229.2023.00031}
+{doi:10.1109/ASE56229.2023.00031}.
+
+\bibitem{wang2025tiger}
+Chong Wang, Jian Zhang, Yiling Lou, Mingwei Liu, Weisong Sun, Yang Liu, and Xin
+Peng.
+\newblock 2025.
+\newblock TIGER: A Generating-Then-Ranking Framework for Practical Python Type
+Inference.
+\newblock In \emph{Proceedings of the 47th IEEE/ACM International Conference on
+Software Engineering (ICSE 2025)}, 321--333.
+
+\end{thebibliography}
+
+\appendix
+\section{Contributions Statement}
+\textbf{Team review required:} the course requires this statement to identify concrete
+responsibilities and be agreed upon by all team members. The entries below must be
+confirmed by the team before submission.
+\begin{itemize}
+  \item \textbf{Hitha Srinivas:} Led the TypeT5 RQ1 replication execution; prepared
+  the process-isolated analysis and comparison scripts; computed and documented the
+  RQ1 coverage, accuracy, McNemar, and bootstrap results; prepared the RQ1 replication
+  and retraining documentation.
+  \item \textbf{Anshula Aithal:} \teaminput{Insert the specific RQ, experiment,
+  implementation/files, analysis, or writing contributions completed by Anshula.}
+  \item \textbf{Anvita Manne:} \teaminput{Insert the specific RQ, experiment,
+  implementation/files, analysis, or writing contributions completed by Anvita.}
+  \item \textbf{Shared work:} \teaminput{Identify shared project design, review,
+  writing, presentation, or integration work and verify the allocation with all
+  members.}
+\end{itemize}
+
+\end{document}
