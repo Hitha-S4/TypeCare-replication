@@ -1767,8 +1767,8 @@ if __name__ == "__main__":
     argument_parser.add_argument("--all", "-a", action="store_true", help="Run all analysis tools")
     argument_parser.add_argument("--evaluate", "-e", action="store_true", help="Evaluate the analysis results")
     argument_parser.add_argument("--ablation", "-ab", type=str, default=None,
-                                 choices=["base", "no_augment", "no_rerank", "full", "all"],
-                                 help="Run specific ablation mode ('base', 'no_augment', 'no_rerank', 'full', or 'all')")
+                                 choices=["base", "no_augment", "no_rerank", "full", "all", "embedding"],
+                                 help="Run specific ablation mode ('base', 'no_augment', 'no_rerank', 'full', 'all', or 'embedding')")
     argument_parser.add_argument("--evaluate-ablation", action="store_true",
                                  help="Print the RQ2 Component Ablation table (Table 7)")
     argument_parser.add_argument("--batch-start", type=int, default=0,
@@ -1796,6 +1796,9 @@ if __name__ == "__main__":
         exit(0)
 
     ablation_config = AblationConfig.from_mode(args.ablation) if args.ablation else None
+    if args.ablation:
+        from run.rerank import set_ablation_mode
+        set_ablation_mode(args.ablation)
 
     # Merge mode: combine batch checkpoints into final pkl
     if args.merge:

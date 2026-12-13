@@ -56,6 +56,7 @@ def make_data(
   is_return=False,
   oracle_type=None,
   is_constraint=True,
+  sim_fn=None,
 ):
     datas = []
 
@@ -95,7 +96,9 @@ def make_data(
                 cand_ctx_len = len(cand_usage_ctx)
 
                 ctx_sim = 0
-                if min(ctx_len, cand_ctx_len) > 0:
+                if sim_fn is not None:
+                    ctx_sim = sim_fn(usage_ctx, cand_usage_ctx)
+                elif min(ctx_len, cand_ctx_len) > 0:
                     ctx_sim = round(len(usage_ctx.intersection(cand_usage_ctx)) / min(ctx_len, cand_ctx_len), 3)
                 else:
                     ctx_sim = -1

@@ -65,8 +65,11 @@ class AblationConfig:
             return cls(name="no_rerank", candidate_augmentation=True, context_rerank=False, static_analysis=False)
         elif m in ("full", "full_typecare", "typecare"):
             return cls(name="full", candidate_augmentation=True, context_rerank=True, static_analysis=True)
+        elif m in ("embedding", "embed", "rq4"):
+            # Full TypeCare but with learned embedding similarity replacing Jaccard ctx_sim
+            return cls(name="embedding", candidate_augmentation=True, context_rerank=True, static_analysis=True)
         else:
-            raise ValueError(f"Unknown ablation mode: {mode}. Expected 'base', 'no_augment', 'no_rerank', or 'full'")
+            raise ValueError(f"Unknown ablation mode: {mode}. Expected 'base', 'no_augment', 'no_rerank', 'full', or 'embedding'")
 
 STATIC_CLASSIFICATION = False
 
@@ -75,14 +78,20 @@ STATIC_ANALYSIS = True
 CONTEXT_SCORE = True
 CONTEXT_CANDIDATE = True
 USE_CACHE = False
+_SIM_FN = None  # Optional callable(usage_ctx, cand_usage_ctx) -> float for RQ4
 
 def set_ablation_mode(mode: str) -> AblationConfig:
-    """Set global ablation flags based on mode: 'base', 'no_augment', 'no_rerank', or 'full'."""
-    global CONTEXT_CANDIDATE, CONTEXT_SCORE, STATIC_ANALYSIS
+    """Set global ablation flags based on mode: 'base', 'no_augment', 'no_rerank', 'full', or 'embedding'."""
+    global CONTEXT_CANDIDATE, CONTEXT_SCORE, STATIC_ANALYSIS, _SIM_FN
     cfg = AblationConfig.from_mode(mode)
     CONTEXT_CANDIDATE = cfg.candidate_augmentation
     CONTEXT_SCORE = cfg.context_rerank
     STATIC_ANALYSIS = cfg.static_analysis
+    if cfg.name == "embedding":
+        from .embedding_sim import embedding_ctx_sim
+        _SIM_FN = embedding_ctx_sim
+    else:
+        _SIM_FN = None
     return cfg
 
 def collect_returns(tree: ast.AST) -> List[ast.Return]:
@@ -358,8 +367,10 @@ def find_top_types(variable_dict, ctx_types, target_ctx_types, var, is_return=Fa
 
     return top_types
 
-def find_top_types_by_tree(variable_dict, ctx_types, target_ctx_types, var, clf, is_return=False, top_n=-1, threshold=0.8):
+def find_top_types_by_tree(variable_dict, ctx_types, target_ctx_types, var, clf, is_return=False, top_n=-1, threshold=0.8, sim_fn=None):
     top_types = ()
+    if sim_fn is None:
+        sim_fn = _SIM_FN
 
     if is_return is False:
         cand_type_set = set()
@@ -389,7 +400,8 @@ def find_top_types_by_tree(variable_dict, ctx_types, target_ctx_types, var, clf,
                         cand_funcname,
                         ctx_types.decorators,
                         cand_args,
-                        cand_var
+                        cand_var,
+                        sim_fn=sim_fn,
                     )
                     top_types_list = [data[-1] for data in datas]
                     datas = [data[:-1] for data in datas]
@@ -443,7 +455,8 @@ def find_top_types_by_tree(variable_dict, ctx_types, target_ctx_types, var, clf,
                         ctx_types.decorators,
                         cand_args,
                         cand_var,
-                        is_return=True
+                        is_return=True,
+                        sim_fn=sim_fn,
                     )
 
 
