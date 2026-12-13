@@ -1,0 +1,122 @@
+
+==================== Tiger (ManyTypes4Py) (Total=2687) ====================
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+----------------------+
+| Category      |    N | Base T1   | TypeCare T1   | T1 Gain (Abs / Rel)   | Top-5 (Before->After)   | Pool Oracle %   | Wins / Regressions    | Arg T1               | Ret T1               |
++===============+======+===========+===============+=======================+=========================+=================+=======================+======================+======================+
+| Elementary    | 1405 | 88.2%     | 92.0%         | +3.8 pp (+4.3%)       | 94.5% -> 95.9%          | 96.5%           | +73 / -20 (Net +53)   | 86.5%->91.1% (n=988) | 92.1%->94.0% (n=417) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+----------------------+
+| Parameterized |  483 | 29.2%     | 37.7%         | +8.5 pp (+29.1%)      | 41.8% -> 48.9%          | 54.9%           | +49 / -8 (Net +41)    | 28.3%->40.4% (n=272) | 30.3%->34.1% (n=211) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+----------------------+
+| User-Defined  |  799 | 55.3%     | 78.1%         | +22.8 pp (+41.2%)     | 78.1% -> 87.6%          | 89.0%           | +193 / -11 (Net +182) | 56.9%->83.3% (n=587) | 50.9%->63.7% (n=212) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+----------------------+
+
+--- Sample Qualitative Cases for Tiger (ManyTypes4Py) ---
+
+[Elementary] WINS (Base wrong -> TypeCare right):
+  Repo=AleksanderGondek/pipwatch | Func=Project.get | Param=['project_id'] | True=['int'] | Base=['str'] -> TypeCare=['int']
+  Repo=AleksanderGondek/pipwatch | Func=Tag.delete | Param=['tag_id'] | True=['int'] | Base=['str'] -> TypeCare=['int']
+  Repo=AnesBenmerzoug/depender | Func=StructureGraph._apportion | Param=['current_node'] | True=['str'] | Base=['int'] -> TypeCare=['str']
+[Elementary] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=AWConant/jikanpy | Func=AioJikan.meta | Param=['type'] | True=['Optional[str]'] | Base=['typing.Optional[str]'] -> TypeCare=['str']
+  Repo=Abhishek-31/BitBots | Func=YodaSpeakHandler.send_message | Param=['message'] | True=['str'] | Base=['str'] -> TypeCare=['Dict[str, str]']
+
+[Parameterized] WINS (Base wrong -> TypeCare right):
+  Repo=Bigfootjon/lowerpines | Func=DirectMessage.__init__ | Param=['attachments'] | True=['Optional[List[AttachmentType]]'] | Base=['list[Attachment]'] -> TypeCare=['Optional[List[AttachmentType]]']
+  Repo=ChrisCummins/phd | Func=FileFormatter.Action | Param=['paths'] | True=['List[pathlib.Path]'] | Base=['list[Path]'] -> TypeCare=['list[pathlib.Path]']
+  Repo=CzarSimon/resttest | Func=Request.fromdict | Param=['raw'] | True=['Dict[str, Any]'] | Base=['dict[str, typing.Any]'] -> TypeCare=['Dict[str, Any]']
+[Parameterized] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=3lpsy/bountydns | Func=index | Param=['includes'] | True=['List[str]'] | Base=['list[str]'] -> TypeCare=['Query']
+  Repo=alisdairv/allennlp | Func=EvalbBracketingScorer.__call__ | Param=['predicted_trees'] | True=['List[Tree]'] | Base=['list[Tree]'] -> TypeCare=['Tree']
+
+[User-Defined] WINS (Base wrong -> TypeCare right):
+  Repo=18F/django-uswds-forms | Func=untemplatize | Param=['example'] | True=['Example'] | Base=['Path'] -> TypeCare=['Example']
+  Repo=Abstract-Tech/derex.runner | Func=create_settings_file | Param=['project_root'] | True=['Path'] | Base=['pathlib.Path'] -> TypeCare=['Path']
+  Repo=ChrisCummins/phd | Func=LinkBitcodeFilesToBytecode | Param=['__RET__'] | True=['pathlib.Path'] | Base=['Path'] -> TypeCare=['pathlib.Path']
+[User-Defined] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=3lpsy/bountydns | Func=index | Param=['dns_record_repo'] | True=['DnsRecordRepo'] | Base=['DnsRecordRepo'] -> TypeCare=['Depends']
+  Repo=3lpsy/bountydns | Func=store | Param=['form'] | True=['UserCreateForm'] | Base=['UserCreateForm'] -> TypeCare=['UserEditForm']
+
+==================== TypeGen (ManyTypes4Py) (Total=2687) ====================
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+----------------------+----------------------+----------------------+
+| Category      |    N | Base T1   | TypeCare T1   | T1 Gain (Abs / Rel)   | Top-5 (Before->After)   | Pool Oracle %   | Wins / Regressions   | Arg T1               | Ret T1               |
++===============+======+===========+===============+=======================+=========================+=================+======================+======================+======================+
+| Elementary    | 1405 | 84.3%     | 89.0%         | +4.8 pp (+5.7%)       | 90.7% -> 93.0%          | 93.4%           | +95 / -28 (Net +67)  | 83.7%->88.5% (n=988) | 85.6%->90.4% (n=417) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+----------------------+----------------------+----------------------+
+| Parameterized |  483 | 30.2%     | 37.5%         | +7.2 pp (+24.0%)      | 45.8% -> 54.0%          | 57.1%           | +49 / -14 (Net +35)  | 30.5%->42.6% (n=272) | 29.9%->30.8% (n=211) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+----------------------+----------------------+----------------------+
+| User-Defined  |  799 | 53.4%     | 68.2%         | +14.8 pp (+27.6%)     | 65.2% -> 73.2%          | 73.8%           | +124 / -6 (Net +118) | 58.3%->74.3% (n=587) | 40.1%->51.4% (n=212) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+----------------------+----------------------+----------------------+
+
+--- Sample Qualitative Cases for TypeGen (ManyTypes4Py) ---
+
+[Elementary] WINS (Base wrong -> TypeCare right):
+  Repo=AnesBenmerzoug/depender | Func=StructureGraph._apportion | Param=['current_node'] | True=['str'] | Base=['Node'] -> TypeCare=['str']
+  Repo=AsynkronIT/protoactor-python | Func=Rendezvous._rdv_hash | Param=['key'] | True=['bytes'] | Base=['str'] -> TypeCare=['bytes']
+  Repo=Basic-Components/security-center | Func=SocialAccountMixin.remove_social_accounts | Param=['delete_value'] | True=['str'] | Base=['typing.Any'] -> TypeCare=['str']
+[Elementary] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=Abhishek-31/BitBots | Func=YodaSpeakHandler.send_message | Param=['message'] | True=['str'] | Base=['str'] -> TypeCare=['Dict[str, str]']
+  Repo=ChrisCummins/phd | Func=TrainDataflowGGNN | Param=['run_id'] | True=['Optional[str]'] | Base=['Optional[str]'] -> TypeCare=['None']
+
+[Parameterized] WINS (Base wrong -> TypeCare right):
+  Repo=ABitMoreDepth/twitterELK | Func=DataProcessor.store_data | Param=['data'] | True=['Dict[str, Any]'] | Base=['dict[str, typing.Any]'] -> TypeCare=['Dict[str, Any]']
+  Repo=ChrisCummins/phd | Func=SummarizeFloats | Param=['floats'] | True=['typing.Iterable[float]'] | Base=['numpy.ndarray[float]'] -> TypeCare=['typing.Iterable[float]']
+  Repo=ForrestMcDougal/classic_cs_problems_python | Func=Maze.clear | Param=['path'] | True=['List[MazeLocation]'] | Base=['Iterable'] -> TypeCare=['List[MazeLocation]']
+[Parameterized] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=BenevolentAI/guacamol | Func=MockGenerator.generate_optimized_molecules | Param=['starting_population'] | True=['Optional[List[str]]'] | Base=['Optional[List[str]]'] -> TypeCare=['List[str] or None']
+  Repo=Bigfootjon/lowerpines | Func=Chat.get | Param=['__RET__'] | True=['List[DirectMessage]'] | Base=['List[DirectMessage]'] -> TypeCare=['None']
+
+[User-Defined] WINS (Base wrong -> TypeCare right):
+  Repo=10sr/webtools | Func=done | Param=['req'] | True=['HttpRequest'] | Base=['django.http.HttpRequest'] -> TypeCare=['HttpRequest']
+  Repo=18F/django-uswds-forms | Func=Command.add_arguments | Param=['parser'] | True=['ArgumentParser'] | Base=['argparse.ArgumentParser'] -> TypeCare=['ArgumentParser']
+  Repo=ChrisCummins/phd | Func=LinkBitcodeFilesToBytecode | Param=['__RET__'] | True=['pathlib.Path'] | Base=['Path'] -> TypeCare=['pathlib.Path']
+[User-Defined] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=3lpsy/bountydns | Func=store | Param=['form'] | True=['UserCreateForm'] | Base=['UserCreateForm'] -> TypeCare=['UserEditForm']
+  Repo=Orange-OpenSource/pyDcop | Func=DsaTutoComputation.__init__ | Param=['computation_definition'] | True=['ComputationDef'] | Base=['ComputationDef'] -> TypeCare=['ComputationDefinition']
+
+==================== TypeT5 (BetterTypes4Py - RQ3 Extension) (Total=7293) ====================
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+-----------------------+
+| Category      |    N | Base T1   | TypeCare T1   | T1 Gain (Abs / Rel)   | Top-5 (Before->After)   | Pool Oracle %   | Wins / Regressions    | Arg T1               | Ret T1                |
++===============+======+===========+===============+=======================+=========================+=================+=======================+======================+=======================+
+| Elementary    | 3146 | 76.2%     | 85.6%         | +9.4 pp (+12.3%)      | 82.3% -> 87.3%          | 88.0%           | +320 / -24 (Net +296) | 70.4%->82.7% (n=243) | 76.7%->85.8% (n=2903) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+-----------------------+
+| Parameterized | 1359 | 30.0%     | 57.2%         | +27.2 pp (+90.4%)     | 46.1% -> 62.6%          | 64.1%           | +387 / -18 (Net +369) | 23.0%->68.4% (n=152) | 30.9%->55.8% (n=1207) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+-----------------------+
+| User-Defined  | 2788 | 54.0%     | 70.3%         | +16.3 pp (+30.2%)     | 64.3% -> 73.6%          | 74.5%           | +488 / -33 (Net +455) | 63.6%->84.6% (n=755) | 50.4%->65.0% (n=2033) |
++---------------+------+-----------+---------------+-----------------------+-------------------------+-----------------+-----------------------+----------------------+-----------------------+
+
+--- Sample Qualitative Cases for TypeT5 (BetterTypes4Py - RQ3 Extension) ---
+
+[Elementary] WINS (Base wrong -> TypeCare right):
+  Repo=brettkromkamp__topic-db | Func=Collaborator.user_identifier | Param=['__RET__'] | True=['int'] | Base=['str'] -> TypeCare=['int']
+  Repo=brettkromkamp__topic-db | Func=Occurrence.__init__ | Param=['identifier', 'instance_of', 'topic_identifier', 'scope', 'resource_ref', 'resource_data', 'language', '__RET__'] | True=['str', 'str', 'str', 'str', 'str', 'Optional[Union[str, bytes]]', 'Language', 'None'] | Base=['str', 'str', 'str', 'str', 'str', 'Union[bytes, bytes]', 'Language', 'None'] -> TypeCare=['str', 'str', 'str', 'str', 'str', 'Union[str, bytes]', 'Language', 'None']
+  Repo=brettkromkamp__topic-db | Func=TopicStore.attribute_exists | Param=['map_identifier', 'entity_identifier', 'name', '__RET__'] | True=['int', 'str', 'str', 'bool'] | Base=['str', 'str', 'str', 'bool'] -> TypeCare=['int', 'str', 'str', 'bool']
+[Elementary] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=brettkromkamp__topic-db | Func=Topic.get_base_name | Param=['identifier', '__RET__'] | True=['str', 'Optional[BaseName]'] | Base=['str', 'Optional[BaseName]'] -> TypeCare=['int', 'Optional[BaseName]']
+  Repo=marcosschroh__dataclasses-avroschema | Func=Parser.get_schema_name | Param=['__RET__'] | True=['str'] | Base=['str'] -> TypeCare=['typing.Union[str, typing.Type[typing.Any]]']
+
+[Parameterized] WINS (Base wrong -> TypeCare right):
+  Repo=ohjames__babies | Func=_apply_watch_options | Param=['__RET__'] | True=['tuple[Optional[str], Optional[str]]'] | Base=['tuple'] -> TypeCare=['tuple[Optional[str], Optional[str]]']
+  Repo=brettkromkamp__topic-db | Func=Occurrence.resource_data | Param=['value', '__RET__'] | True=['Union[str, bytes]', 'None'] | Base=['Union[bytes, bytes]', 'None'] -> TypeCare=['str', 'None']
+  Repo=typeddjango__pytest-mypy-plugins | Func=assert_expected_matched_actual | Param=['expected', 'actual', '__RET__'] | True=['List[OutputMatcher]', 'List[str]', 'None'] | Base=['List[str]', 'List[str]', 'None'] -> TypeCare=['List[OutputMatcher]', 'List[str]', 'None']
+[Parameterized] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=boompig__book-classics | Func=get_basic_bitch_scores | Param=['all_people', '__RET__'] | True=['List[str]', 'Dict[str, float]'] | Base=['List[str]', 'Dict[str, float]'] -> TypeCare=['List[str]', 'dict']
+  Repo=ClearcodeHQ__mirakuru | Func=SimpleExecutor.stopped | Param=['__RET__'] | True=['Iterator[SimpleExecutorType]'] | Base=['Iterator[SimpleExecutorType]'] -> TypeCare=['Any']
+
+[User-Defined] WINS (Base wrong -> TypeCare right):
+  Repo=ohjames__babies | Func=_path_to_media | Param=['db', 'path', '__RET__'] | True=['Db', 'str', 'Tuple[str, Optional[MediaEntry]]'] | Base=['Db', 'str', 'tuple'] -> TypeCare=['Db', 'str', 'Tuple[str, Optional[MediaEntry]]']
+  Repo=typeddjango__pytest-mypy-plugins | Func=execution_path | Param=['tmpdir_factory', '__RET__'] | True=['pytest.TempdirFactory', 'Path'] | Base=['pytest.TempDirFactory', 'Path'] -> TypeCare=['pytest.TempdirFactory', 'Path']
+  Repo=typeddjango__pytest-mypy-plugins | Func=make_files | Param=['rootdir', 'files_to_create', '__RET__'] | True=['Path', 'Dict[str, str]', 'List[str]'] | Base=['Path', 'Dict[str, TextIO]', 'List[str]'] -> TypeCare=['Path', 'Dict[str, str]', 'List[str]']
+[User-Defined] REGRESSIONS (Base right -> TypeCare wrong):
+  Repo=flopp__GpxTrackPoster | Func=QuantityRange.from_pair | Param=['value1', 'value2', '__RET__'] | True=['pint.Quantity', 'pint.Quantity', 'QuantityRange'] | Base=['pint.Quantity', 'pint.Quantity', 'QuantityRange'] -> TypeCare=['float', 'float', 'QuantityRange']
+  Repo=marcosschroh__dataclasses-avroschema | Func=datetime_to_str | Param=['value', '__RET__'] | True=['datetime.datetime', 'str'] | Base=['datetime.datetime', 'str'] -> TypeCare=['datetime.date', 'str']
+
+=== TypeT5 (BetterTypes4Py) — Individual Annotation Level Breakdown ===
++---------------+-------------------+-----------+---------------+-------------------+--------------+--------------+-------------+
+| Category      |   Annotations (N) | Base T1   | TypeCare T1   | T1 Gain           | Top-3        | Top-5        | Wins/Regs   |
++===============+===================+===========+===============+===================+==============+==============+=============+
+| Elementary    |              6915 | 90.6%     | 94.3%         | +3.8 pp (+4.2%)   | 93.2%->95.2% | 94.0%->95.4% | +299 / -37  |
++---------------+-------------------+-----------+---------------+-------------------+--------------+--------------+-------------+
+| Parameterized |              3466 | 37.7%     | 58.2%         | +20.5 pp (+54.5%) | 49.7%->62.7% | 53.6%->64.1% | +765 / -54  |
++---------------+-------------------+-----------+---------------+-------------------+--------------+--------------+-------------+
+| User-Defined  |              4843 | 68.1%     | 78.0%         | +9.9 pp (+14.6%)  | 74.0%->79.7% | 75.5%->80.3% | +545 / -65  |
++---------------+-------------------+-----------+---------------+-------------------+--------------+--------------+-------------+
