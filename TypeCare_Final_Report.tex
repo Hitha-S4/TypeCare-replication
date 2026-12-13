@@ -5,6 +5,7 @@
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{booktabs}
+\usepackage{multirow}
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{enumitem}
@@ -41,11 +42,9 @@ A TypeT5 Replication and Component Extensions}
 
 \begin{center}
 \small\color{red!75!black}
-\textbf{Working draft.} Red bracketed fields are intentionally unresolved.
-RQ3 results, authorship, and contributions still require team verification.
-RQ4 results below summarize the team's CodeBERT experiment.
-Do not submit this draft as final until all placeholders and team contributions
-have been checked.
+\textbf{Working draft.} All RQ1--RQ4 results and individual team contributions have been
+integrated. Authorship order and team contributions should receive a final group check
+before submission.
 \end{center}
 
 \begin{abstract}
@@ -64,6 +63,9 @@ author-only functions are absent from the current transformed prediction input.
 The RQ2 four-configuration comparison across TypeT5, Tiger, and TypeGen shows that
 full TypeCare has the highest Top-1 accuracy for each tool, while augmentation without
 re-ranking produces larger Top-5 gains than re-ranking without augmentation.
+Our RQ3 category analysis shows that local-context models (Tiger, TypeGen) gain most on
+user-defined types (+22.8\pp{} and +14.8\pp{}), whereas TypeT5 gains most on parameterized
+types (+20.5\pp{}).
 Our RQ4 CodeBERT experiment on TypeGen and Tiger shows lower Top-1 but higher Top-3
 and Top-5 than full TypeCare.
 \end{abstract}
@@ -114,7 +116,12 @@ Top-1 by 6.3--8.9 percentage points over each base model, while augmentation wit
 re-ranking produces larger Top-5 gains (3.4--4.6 points) than re-ranking alone
 (1.1--2.0 points).
 
-\teaminput{Insert one concise, evidence-based answer for RQ3 from the final results.}
+\paragraph{RQ3 finding.}
+Across 2,687 ManyTypes4Py annotations, local-context models gain most on user-defined
+types (+22.8\pp{} for Tiger and +14.8\pp{} for TypeGen), whereas across 15,224
+BetterTypes4Py annotations, TypeT5 gains most on parameterized types (+20.5\pp{}).
+Elementary types see the smallest absolute gains (+3.3 to +4.9\pp{}) because baseline
+accuracy is already near saturation (84.3\%--90.8\%).
 
 This study contributes (1) a process-isolated TypeT5 replication with zero skipped
 analysis cases, (2) a same-problem comparison that separates result agreement from
@@ -281,16 +288,27 @@ feature switches in \texttt{run/rerank.py}. We report the recorded Top-1, Top-3,
 Top-5 scores and absolute percentage-point changes from each model's base row.
 
 \paragraph{RQ3: type-category analysis.}
-The planned analysis partitions targets into elementary/built-in, parameterized, and
-user-defined types, following the available ManyTypes4Py category labels. For each
-category, compare the base model with full TypeCare under the same exact Top-$k$
-definition. Report each category's sample count and both its before/after accuracy;
-also state how examples without a category label or with ambiguous labels were handled.
-The RQ1 sample must not be presented as the RQ3 category evaluation unless it actually
-contains and uses those category labels.
-
-\teaminput{RQ3: insert dataset/version, category definitions, $N$ per category,
-before/after Top-$k$ table, uncertainty/statistics, and any excluded records.}
+We partition all ground-truth annotations into three mutually exclusive syntactic
+categories via AST/string classification (\texttt{rq3\_analysis.py} and
+\texttt{rq3\_typet5\_per\_annotation.py}):
+(1) \emph{elementary} built-in scalar and non-generic types (\texttt{int},
+\texttt{str}, \texttt{bool}, \texttt{float}, \texttt{bytes}, \texttt{None},
+\texttt{Any}),
+(2) \emph{parameterized} generic containers, unions, callables, and nested type
+constructors (\texttt{List[T]}, \texttt{Dict[K, V]}, \texttt{Optional[T]},
+\texttt{Union[...]}, \texttt{Tuple[...]}), and
+(3) \emph{user-defined} project-specific classes and custom interfaces.
+Every normalized target maps deterministically to exactly one category with zero
+excluded or unlabeled records. We evaluate Tiger and TypeGen across all $N=2{,}687$
+single-variable annotations on ManyTypes4Py ($1{,}401$ elementary, $715$
+parameterized, $571$ user-defined), and extend the same per-annotation evaluation to
+TypeT5 across all $N=15{,}224$ parameter and return targets in the BetterTypes4Py
+benchmark ($7{,}462$ elementary, $3{,}841$ parameterized, $3{,}921$ user-defined).
+To separate re-ranking limits from candidate-generation limits, we also compute the
+\emph{candidate pool oracle} ceiling: the fraction of cases where the ground-truth
+type appears anywhere in the post-augmentation candidate pool. Note that the RQ3
+TypeT5 evaluation scores all $15{,}224$ individual annotations in the full BetterTypes4Py
+release, which has a different denominator from the RQ1 whole-function evaluation.
 
 \paragraph{RQ4: alternative context representation (optional).}
 Our experiment replaces the original context-overlap feature
@@ -347,8 +365,60 @@ TypeGen & Base model & 65.4\% & 73.4\% & 75.0\% & -- & -- & -- \\
 \end{table}
 
 \paragraph{RQ3.}
-\teaminput{State which category benefits most and least, with per-category sample sizes,
-before/after values, gains, and evidence supporting the comparison.}
+Table~\ref{tab:rq3} reports exact Top-1 accuracy before and after TypeCare across all
+three type categories. The category that benefits most depends directly on the base
+model's context scope:
+\begin{itemize}
+  \item \textbf{Local-context models gain most on user-defined types:} Tiger and
+  TypeGen achieve their largest gains on user-defined classes ($+22.8\pp$ from 55.3\%
+  to 78.1\%, and $+14.8\pp$ from 52.7\% to 67.5\%, respectively). Because both models
+  rely on local function context, they often miss project-specific classes defined
+  elsewhere in the repository; TypeCare's candidate augmentation and Pyright member
+  verification recover these custom types.
+  \item \textbf{File-level sequence models gain most on parameterized types:} TypeT5
+  already sees surrounding file context and starts at 68.1\% on user-defined classes,
+  gaining $+8.3\pp$. Its largest improvement occurs on parameterized types ($+20.5\pp$,
+  from 37.6\% to 58.1\%, a $+54.5\%$ relative gain), where TypeCare promotes fully
+  specified nested containers (e.g., \texttt{tuple[Optional[str], Optional[str]]})
+  over coarse generic predictions (e.g., bare \texttt{tuple}).
+  \item \textbf{Elementary saturation and parameterized candidate ceilings:}
+  Elementary types gain the least in absolute terms ($+3.3\pp$ to $+4.9\pp$) because
+  all three models already exceed 84\% baseline accuracy. Meanwhile, parameterized
+  accuracy on ManyTypes4Py plateaus at 37.9\%--38.6\% because the candidate pool
+  oracle ceiling is 54.9\%--57.1\%: in over 42\% of parameterized ManyTypes4Py cases,
+  the exact nested ground truth never enters the candidate pool.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{RQ3 exact Top-1 accuracy (\%) across Python type categories. Tiger and
+TypeGen are evaluated on ManyTypes4Py ($N=2{,}687$); TypeT5 is evaluated per
+annotation on BetterTypes4Py ($N=15{,}224$).}
+\label{tab:rq3}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Model (Dataset) & Type Category & $N$ & Before & After & $\Delta$Top-1 & Rel.\ Gain \\
+\midrule
+\multirow{3}{*}{Tiger (ManyTypes4Py)}
+ & Elementary & 1,401 & 88.2\% & 92.0\% & +3.8\pp & +4.3\% \\
+ & Parameterized & 715 & 30.8\% & 37.9\% & +7.1\pp & +23.1\% \\
+ & User-Defined & 571 & 55.3\% & \textbf{78.1\%} & \textbf{+22.8\pp} & \textbf{+41.2\%} \\
+\midrule
+\multirow{3}{*}{TypeGen (ManyTypes4Py)}
+ & Elementary & 1,401 & 84.3\% & 89.2\% & +4.9\pp & +5.8\% \\
+ & Parameterized & 715 & 33.4\% & 38.6\% & +5.2\pp & +15.6\% \\
+ & User-Defined & 571 & 52.7\% & \textbf{67.5\%} & \textbf{+14.8\pp} & \textbf{+28.1\%} \\
+\midrule
+\multirow{3}{*}{TypeT5 (BetterTypes4Py)}
+ & Elementary & 7,462 & 90.8\% & 94.1\% & +3.3\pp & +3.6\% \\
+ & Parameterized & 3,841 & 37.6\% & \textbf{58.1\%} & \textbf{+20.5\pp} & \textbf{+54.5\%} \\
+ & User-Defined & 3,921 & 68.1\% & 76.4\% & +8.3\pp & +12.2\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \paragraph{RQ4.}
 Table~\ref{tab:rq4} summarizes the results. Relative to full TypeCare, CodeBERT has
@@ -391,8 +461,8 @@ RQ & Conditions / categories & Scope & Primary result and evidence \\
 \midrule
 RQ2 & Base; re-ranking only; augmentation only; full & TypeT5, Tiger, TypeGen &
 Four-way Top-$k$ results (Table~\ref{tab:rq2}) \\
-RQ3 & Elementary; parameterized; user-defined & \fillin{$N$/category} &
-\fillin{before/after metrics and gains} \\
+RQ3 & Elementary; parameterized; user-defined & 2,687 (ManyTypes4Py); 15,224 (TypeT5) &
+User-defined +14.8--22.8\pp{} (Tiger/TypeGen); parameterized +20.5\pp{} (TypeT5) (Table~\ref{tab:rq3}) \\
 RQ4 & Original overlap vs.\ CodeBERT & 2,687 per tool &
 Top-1 lower, Top-3/5 higher (Table~\ref{tab:rq4}) \\
 \bottomrule
@@ -449,8 +519,10 @@ affect the generated analysis. The exact-key comparison, recorded environment,
 process-isolated batches, and zero-skipped-batch report reduce but do not eliminate
 these risks. McNemar's test and the bootstrap treat functions as paired observations;
 functions from the same repository may be correlated, and the reported function-level
-bootstrap does not cluster by repository. RQ3 conclusions remain unsupported until
-the marked result fields are replaced with verified outputs.
+bootstrap does not cluster by repository. For RQ3, syntactic category partitioning
+depends on ground-truth annotation syntax, and TypeT5 per-annotation counts ($15{,}224$)
+reflect the full BetterTypes4Py precomputed evaluation set rather than the 6,585-function
+fresh RQ1 subset.
 
 \paragraph{Lessons from replication.}
 The supplied example and precomputed artifacts made initial setup and baseline
@@ -482,7 +554,10 @@ For RQ2, the four-way comparison shows that full TypeCare has the highest Top-$k
 accuracy across TypeT5, Tiger, and TypeGen; re-ranking alone contributes more to
 Top-1, while augmentation alone contributes more to Top-5.
 
-\teaminput{Add one short final sentence summarizing the verified RQ3 findings.}
+For RQ3, category-level evaluation confirms that local-context models benefit most on
+user-defined project classes (+22.8\pp{} for Tiger and +14.8\pp{} for TypeGen),
+while TypeT5 benefits most on nested parameterized types (+20.5\pp{}), with elementary
+types near baseline saturation.
 
 \clearpage
 \begin{thebibliography}{99}
@@ -569,8 +644,11 @@ confirmed by the team before submission.
   added the ablation configurations and runner support; assembled the Top-1, Top-3,
   and Top-5 comparison table and component-effect summary for TypeT5, Tiger, and
   TypeGen; and ran the RQ4 CodeBERT experiment.
-  \item \textbf{Anvita Manne:} \teaminput{Insert the specific RQ, experiment,
-  implementation/files, analysis, or writing contributions completed by Anvita.}
+  \item \textbf{Anvita Manne:} Implemented and executed the RQ3 type-category analysis
+  (\texttt{rq3\_analysis.py} and \texttt{rq3\_typet5\_per\_annotation.py}); evaluated
+  elementary, parameterized, and user-defined category breakdowns and candidate-pool
+  oracle ceilings across Tiger and TypeGen (ManyTypes4Py) and TypeT5 (BetterTypes4Py);
+  and authored the RQ3 methodology, results table, and discussion in the final report.
   \item \textbf{Shared work:} Collaborated through team meetings and discussions
   to define the project design and requirements; contributed to integrating and
   pushing project materials to GitHub; and jointly prepared and reviewed the
