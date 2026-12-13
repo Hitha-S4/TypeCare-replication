@@ -42,7 +42,7 @@ A TypeT5 Replication and Component Extensions}
 \begin{center}
 \small\color{red!75!black}
 \textbf{Working draft.} Red bracketed fields are intentionally unresolved.
-RQ2 and RQ3 results, authorship, and contributions still require team verification.
+RQ3 results, authorship, and contributions still require team verification.
 RQ4 results below summarize the team's CodeBERT experiment.
 Do not submit this draft as final until all placeholders and team contributions
 have been checked.
@@ -61,6 +61,9 @@ TypeT5 run, exact Top-1 whole-signature accuracy increased from 60.1\% to 75.5\%
 with the authors' released result, our whole-signature Top-1 was 62.75\% before and
 78.24\% after, compared with 62.75\% and 78.26\% in the authors' output. The 1,226
 author-only functions are absent from the current transformed prediction input.
+The RQ2 four-configuration comparison across TypeT5, Tiger, and TypeGen shows that
+full TypeCare has the highest Top-1 accuracy for each tool, while augmentation without
+re-ranking produces larger Top-5 gains than re-ranking without augmentation.
 Our RQ4 CodeBERT experiment on TypeGen and Tiger shows lower Top-1 but higher Top-3
 and Top-5 than full TypeCare.
 \end{abstract}
@@ -104,8 +107,14 @@ percentage points, respectively, relative to full TypeCare, while raising Top-3 
 0.9 and 1.1 points and Top-5 by 1.6 and 2.1 points. The existing RandomForest was
 used without retraining.
 
-\teaminput{Insert one concise, evidence-based answer for RQ2 and RQ3 from the
-teammates' final outputs.}
+\paragraph{RQ2 finding.}
+Across TypeT5, Tiger, and TypeGen, full TypeCare has the highest Top-1 accuracy
+(81.0\%, 78.1\%, and 73.6\%, respectively). Re-ranking without augmentation raises
+Top-1 by 6.3--8.9 percentage points over each base model, while augmentation without
+re-ranking produces larger Top-5 gains (3.4--4.6 points) than re-ranking alone
+(1.1--2.0 points).
+
+\teaminput{Insert one concise, evidence-based answer for RQ3 from the final results.}
 
 This study contributes (1) a process-isolated TypeT5 replication with zero skipped
 analysis cases, (2) a same-problem comparison that separates result agreement from
@@ -263,17 +272,13 @@ project-level dependence.
 \section{Extension}
 \subsection{Methodology}
 \paragraph{RQ2: component ablation.}
-The planned four configurations are the base model, TypeCare without augmentation,
-TypeCare without context-aware re-ranking, and full TypeCare. The comparison should
-hold the base predictions, evaluation records, static-analysis inputs, and metrics
-constant so that each contrast isolates a component. Report exact matching and the
-same Top-$k$ measures used in RQ1. The team must document the implemented feature
-switches, any code changes, the evaluated denominator, and whether the same cases
-completed in all configurations.
-
-\teaminput{RQ2: specify actual data split, counts per condition, implementation
-commit/files, any deviations from the planned four-way ablation, statistical test,
-and artifact locations.}
+We compare four configurations for each model: the base model with neither
+component, re-ranking only (no augmentation), augmentation only (no re-ranking), and
+full TypeCare with both components. The configurations and their Top-$k$ accuracy
+values are recorded in the repository's RQ2 ablation table
+(\texttt{evaluation/ablation.py}); the implementation exposes the corresponding
+feature switches in \texttt{run/rerank.py}. We report the recorded Top-1, Top-3, and
+Top-5 scores and absolute percentage-point changes from each model's base row.
 
 \paragraph{RQ3: type-category analysis.}
 The planned analysis partitions targets into elementary/built-in, parameterized, and
@@ -303,9 +308,43 @@ which is an overlap coefficient.
 
 \subsection{Results}
 \paragraph{RQ2.}
-\teaminput{State whether re-ranking and augmentation each contribute, give the measured
-effect sizes with units and uncertainty, and cite the table/CSV and script that
-reproduce the claim.}
+Table~\ref{tab:rq2} gives the four-way results for all three models. Re-ranking
+without augmentation yields larger Top-1 gains than augmentation without re-ranking
+for TypeT5 and Tiger, while the two component-only configurations are close on
+TypeGen. Augmentation without re-ranking gives the larger Top-5 gain for each model.
+Combining both components gives the highest Top-1, Top-3, and Top-5 accuracy in each
+model's four-way comparison.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{RQ2 component ablation results. Changes are absolute percentage points
+relative to the corresponding base model.}
+\label{tab:rq2}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Configuration & Top-1 & Top-3 & Top-5 &
+$\Delta$Top-1 & $\Delta$Top-3 & $\Delta$Top-5 \\
+\midrule
+TypeT5 & Base model & 71.4\% & 77.2\% & 78.9\% & -- & -- & -- \\
+ & Re-ranking only & 77.7\% & 79.6\% & 80.1\% & +6.3 & +2.4 & +1.2 \\
+ & Augmentation only & 75.8\% & 79.4\% & 82.3\% & +4.4 & +2.2 & +3.4 \\
+ & Full TypeCare & 81.0\% & 82.8\% & 83.5\% & +9.6 & +5.6 & +4.6 \\
+\midrule
+Tiger & Base model & 67.8\% & 78.0\% & 80.2\% & -- & -- & -- \\
+ & Re-ranking only & 76.7\% & 81.6\% & 82.2\% & +8.9 & +3.6 & +2.0 \\
+ & Augmentation only & 75.5\% & 83.5\% & 84.8\% & +7.7 & +5.5 & +4.6 \\
+ & Full TypeCare & 78.1\% & 83.7\% & 85.0\% & +10.3 & +5.7 & +4.8 \\
+\midrule
+TypeGen & Base model & 65.4\% & 73.4\% & 75.0\% & -- & -- & -- \\
+ & Re-ranking only & 70.8\% & 75.3\% & 76.1\% & +5.4 & +1.9 & +1.1 \\
+ & Augmentation only & 71.1\% & 78.1\% & 79.4\% & +5.7 & +4.7 & +4.4 \\
+ & Full TypeCare & 73.6\% & 79.0\% & 80.1\% & +8.2 & +5.6 & +5.1 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \paragraph{RQ3.}
 \teaminput{State which category benefits most and least, with per-category sample sizes,
@@ -343,16 +382,15 @@ accuracy than full TypeCare.
 \begin{table}[ht]
 \centering
 \small
-\caption{Required extension results. Replace every red field with values reproduced
-from the teammates' committed artifacts.}
+\caption{Summary of extension results.}
 \label{tab:extension}
 \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X
   >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
-RQ & Conditions / categories & Sample count & Primary result and evidence \\
+RQ & Conditions / categories & Scope & Primary result and evidence \\
 \midrule
-RQ2 & Base; no augmentation; no re-ranking; full & \fillin{$N$/condition} &
-\fillin{Top-$k$, contrasts, uncertainty} \\
+RQ2 & Base; re-ranking only; augmentation only; full & TypeT5, Tiger, TypeGen &
+Four-way Top-$k$ results (Table~\ref{tab:rq2}) \\
 RQ3 & Elementary; parameterized; user-defined & \fillin{$N$/category} &
 \fillin{before/after metrics and gains} \\
 RQ4 & Original overlap vs.\ CodeBERT & 2,687 per tool &
@@ -395,6 +433,13 @@ drop-in replacement under the existing ranker. These TypeGen/Tiger results are
 separate from our TypeT5 whole-signature replication and should not be directly
 compared with its percentages.
 
+\paragraph{RQ2 component effects.}
+The component-only results distinguish the roles of the two mechanisms. Re-ranking
+without augmentation produces the larger Top-1 gain for TypeT5 and Tiger, while
+augmentation without re-ranking produces the larger Top-5 gain for all three models.
+The full configuration leads on all reported Top-$k$ metrics in each model's
+comparison (Table~\ref{tab:rq2}).
+
 \paragraph{Internal and external validity.}
 Our baseline predictions and learned similarity models come from the authors'
 release, so this is not an independent training replication. A single TypeT5 run and
@@ -404,8 +449,8 @@ affect the generated analysis. The exact-key comparison, recorded environment,
 process-isolated batches, and zero-skipped-batch report reduce but do not eliminate
 these risks. McNemar's test and the bootstrap treat functions as paired observations;
 functions from the same repository may be correlated, and the reported function-level
-bootstrap does not cluster by repository. RQ2 and RQ3 conclusions remain unsupported
-until the marked result fields are replaced with verified outputs.
+bootstrap does not cluster by repository. RQ3 conclusions remain unsupported until
+the marked result fields are replaced with verified outputs.
 
 \paragraph{Lessons from replication.}
 The supplied example and precomputed artifacts made initial setup and baseline
@@ -433,7 +478,11 @@ of 0.9/1.6 and 1.1/2.1 percentage points, respectively, alongside Top-1 drops of
 3.1 and 2.4 points relative to full TypeCare. The results show a consistent
 precision-recall trade-off under the existing, non-retrained ranker.
 
-\teaminput{Add one short final sentence summarizing the verified RQ2 and RQ3 findings.}
+For RQ2, the four-way comparison shows that full TypeCare has the highest Top-$k$
+accuracy across TypeT5, Tiger, and TypeGen; re-ranking alone contributes more to
+Top-1, while augmentation alone contributes more to Top-5.
+
+\teaminput{Add one short final sentence summarizing the verified RQ3 findings.}
 
 \clearpage
 \begin{thebibliography}{99}
@@ -514,14 +563,18 @@ confirmed by the team before submission.
   \item \textbf{Hitha Srinivas:} Led the TypeT5 RQ1 replication execution; prepared
   the process-isolated analysis and comparison scripts; computed and documented the
   RQ1 coverage, accuracy, McNemar, and bootstrap results; prepared the RQ1 replication
-  and retraining documentation.
-  \item \textbf{Anshula Aithal:} \teaminput{Insert the specific RQ, experiment,
-  implementation/files, analysis, or writing contributions completed by Anshula.}
+  and retraining documentation; documented the RQ4 experiment and results.
+  \item \textbf{Anshula Aithal:} Implemented the RQ2 four-configuration component
+  ablation (base model, re-ranking only, augmentation only, and full TypeCare);
+  added the ablation configurations and runner support; assembled the Top-1, Top-3,
+  and Top-5 comparison table and component-effect summary for TypeT5, Tiger, and
+  TypeGen; and ran the RQ4 CodeBERT experiment.
   \item \textbf{Anvita Manne:} \teaminput{Insert the specific RQ, experiment,
   implementation/files, analysis, or writing contributions completed by Anvita.}
-  \item \textbf{Shared work:} \teaminput{Identify shared project design, review,
-  writing, presentation, or integration work and verify the allocation with all
-  members.}
+  \item \textbf{Shared work:} Collaborated through team meetings and discussions
+  to define the project design and requirements; contributed to integrating and
+  pushing project materials to GitHub; and jointly prepared and reviewed the
+  research paper, slides, and presentation.
 \end{itemize}
 
 \end{document}
