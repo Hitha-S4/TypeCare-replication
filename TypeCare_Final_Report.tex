@@ -52,10 +52,9 @@ TypeT5 run, exact Top-1 whole-signature accuracy increased from 60.1\% to 75.5\%
 with the authors' released result, our whole-signature Top-1 was 62.75\% before and
 78.24\% after, compared with 62.75\% and 78.26\% in the authors' output. The 1,226
 author-only functions are absent from the current transformed prediction input.
-The RQ2 four-configuration comparison across TypeT5, Tiger, and TypeGen shows that
-full TypeCare has the highest Top-1 accuracy for each tool, while augmentation without
-re-ranking produces larger Top-5 gains than re-ranking without augmentation.
-Our RQ3 category analysis shows that local-context models (Tiger, TypeGen) gain most on
+The RQ2 four-configuration comparison shows that full TypeCare has the highest
+Top-$k$ accuracy across TypeT5, Tiger, and TypeGen, while component-only effects vary
+by model. Our RQ3 category analysis shows that local-context models (Tiger, TypeGen) gain most on
 user-defined types (+22.8\pp{} and +14.8\pp{}), whereas TypeT5 gains most on parameterized
 types (+20.5\pp{}).
 Our RQ4 CodeBERT experiment on TypeGen and Tiger shows lower Top-1 but higher Top-3
@@ -102,15 +101,15 @@ percentage points, respectively, relative to full TypeCare, while raising Top-3 
 used without retraining.
 
 \paragraph{RQ2 finding.}
-Across TypeT5, Tiger, and TypeGen, full TypeCare has the highest Top-1 accuracy
-(81.0\%, 78.1\%, and 73.6\%, respectively). Re-ranking without augmentation raises
-Top-1 by 6.3--8.9 percentage points over each base model, while augmentation without
-re-ranking produces larger Top-5 gains (3.4--4.6 points) than re-ranking alone
-(1.1--2.0 points).
+Full TypeCare has the highest Top-1, Top-3, and Top-5 accuracy in all three model
+comparisons. The individual components have model-dependent effects: re-ranking
+without augmentation raises Top-1 for TypeT5 and Tiger but lowers it slightly for
+TypeGen, while augmentation without re-ranking improves TypeGen Top-3 and Top-5 but
+leaves TypeT5 and Tiger unchanged at the reported precision.
 
 \paragraph{RQ3 finding.}
-Across 2,687 ManyTypes4Py annotations, local-context models gain most on user-defined
-types (+22.8\pp{} for Tiger and +14.8\pp{} for TypeGen), whereas across 15,224
+For Tiger and TypeGen, each evaluated on 2,687 ManyTypes4Py annotations, local-context
+models gain most on user-defined types (+22.8\pp{} and +14.8\pp{}), whereas across 15,224
 BetterTypes4Py annotations, TypeT5 gains most on parameterized types (+20.5\pp{}).
 Elementary types see the smallest absolute gains (+3.3 to +4.9\pp{}) because baseline
 accuracy is already near saturation (84.3\%--90.8\%).
@@ -318,12 +317,12 @@ which is an overlap coefficient.
 
 \subsection{Results}
 \paragraph{RQ2.}
-Table~\ref{tab:rq2} gives the four-way results for all three models. Re-ranking
-without augmentation yields larger Top-1 gains than augmentation without re-ranking
-for TypeT5 and Tiger, while the two component-only configurations are close on
-TypeGen. Augmentation without re-ranking gives the larger Top-5 gain for each model.
-Combining both components gives the highest Top-1, Top-3, and Top-5 accuracy in each
-model's four-way comparison.
+Table~\ref{tab:rq2} gives the four-way results for all three models. Full TypeCare
+has the highest Top-1, Top-3, and Top-5 accuracy in each comparison. The component-only
+effects vary by model: re-ranking without augmentation raises Top-1 by 5.8 and 3.2
+percentage points for TypeT5 and Tiger, respectively, but lowers TypeGen Top-1 by
+0.8 points. Augmentation without re-ranking leaves TypeT5 and Tiger unchanged at the
+reported precision, while improving TypeGen Top-3 and Top-5 by 1.1 and 1.7 points.
 
 \begin{table}[ht]
 \centering
@@ -496,11 +495,11 @@ separate from our TypeT5 whole-signature replication and should not be directly
 compared with its percentages.
 
 \paragraph{RQ2 component effects.}
-The component-only results distinguish the roles of the two mechanisms. Re-ranking
-without augmentation produces the larger Top-1 gain for TypeT5 and Tiger, while
-augmentation without re-ranking produces the larger Top-5 gain for all three models.
-The full configuration leads on all reported Top-$k$ metrics in each model's
-comparison (Table~\ref{tab:rq2}).
+The component-only effects are not uniform across models. Re-ranking without
+augmentation raises Top-1 for TypeT5 and Tiger but lowers it for TypeGen; augmentation
+without re-ranking improves TypeGen's Top-3 and Top-5 while leaving TypeT5 and Tiger
+unchanged at the reported precision. Full TypeCare leads on all reported Top-$k$
+metrics for each model (Table~\ref{tab:rq2}).
 
 \paragraph{Internal and external validity.}
 Our baseline predictions and learned similarity models come from the authors'
@@ -543,8 +542,9 @@ of 0.9/1.6 and 1.1/2.1 percentage points, respectively, alongside Top-1 drops of
 precision-recall trade-off under the existing, non-retrained ranker.
 
 For RQ2, the four-way comparison shows that full TypeCare has the highest Top-$k$
-accuracy across TypeT5, Tiger, and TypeGen; re-ranking alone contributes more to
-Top-1, while augmentation alone contributes more to Top-5.
+accuracy across TypeT5, Tiger, and TypeGen, while the effects of individual components
+vary by model: re-ranking alone raises Top-1 for TypeT5 and Tiger but lowers it for
+TypeGen, and augmentation alone raises TypeGen Top-3 and Top-5.
 
 For RQ3, category-level evaluation confirms that local-context models benefit most on
 user-defined project classes (+22.8\pp{} for Tiger and +14.8\pp{} for TypeGen),
