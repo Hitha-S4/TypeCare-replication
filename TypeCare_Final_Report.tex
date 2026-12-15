@@ -336,8 +336,9 @@ model's four-way comparison.
 \begin{table}[ht]
 \centering
 \scriptsize
-\caption{RQ2 component ablation results. Changes are absolute percentage points
-relative to the corresponding base model.}
+\caption{RQ2 component ablation results from our own runs. Changes are absolute
+percentage points relative to the corresponding base run. $^{*}$TypeT5 full TypeCare is
+the authors' released result file, not our run.}
 \label{tab:rq2}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrrr}
@@ -345,20 +346,20 @@ relative to the corresponding base model.}
 Model & Configuration & Top-1 & Top-3 & Top-5 &
 $\Delta$Top-1 & $\Delta$Top-3 & $\Delta$Top-5 \\
 \midrule
-TypeT5 & Base model & 71.4\% & 77.2\% & 78.9\% & -- & -- & -- \\
- & Re-ranking only & 77.7\% & 79.6\% & 80.1\% & +6.3 & +2.4 & +1.2 \\
- & Augmentation only & 75.8\% & 79.4\% & 82.3\% & +4.4 & +2.2 & +3.4 \\
- & Full TypeCare & 81.0\% & 82.8\% & 83.5\% & +9.6 & +5.6 & +4.6 \\
+TypeT5 & Base model & 71.6\% & 77.6\% & 79.4\% & -- & -- & -- \\
+ & Re-ranking only & 77.4\% & 79.8\% & 80.4\% & +5.8 & +2.2 & +1.0 \\
+ & Augmentation only & 71.6\% & 77.6\% & 79.4\% & +0.0 & +0.0 & +0.0 \\
+ & Full TypeCare$^{*}$ & 81.2\% & 83.2\% & 83.8\% & +9.6 & +5.6 & +4.4 \\
 \midrule
-Tiger & Base model & 67.8\% & 78.0\% & 80.2\% & -- & -- & -- \\
- & Re-ranking only & 76.7\% & 81.6\% & 82.2\% & +8.9 & +3.6 & +2.0 \\
- & Augmentation only & 75.5\% & 83.5\% & 84.8\% & +7.7 & +5.5 & +4.6 \\
- & Full TypeCare & 78.1\% & 83.7\% & 85.0\% & +10.3 & +5.7 & +4.8 \\
+Tiger & Base model & 71.5\% & 82.4\% & 85.3\% & -- & -- & -- \\
+ & Re-ranking only & 74.7\% & 83.2\% & 85.1\% & +3.2 & +0.8 & -0.2 \\
+ & Augmentation only & 71.5\% & 82.4\% & 85.3\% & +0.0 & +0.0 & +0.0 \\
+ & Full TypeCare & 76.2\% & 85.0\% & 87.2\% & +4.7 & +2.6 & +1.9 \\
 \midrule
-TypeGen & Base model & 65.4\% & 73.4\% & 75.0\% & -- & -- & -- \\
- & Re-ranking only & 70.8\% & 75.3\% & 76.1\% & +5.4 & +1.9 & +1.1 \\
- & Augmentation only & 71.1\% & 78.1\% & 79.4\% & +5.7 & +4.7 & +4.4 \\
- & Full TypeCare & 73.6\% & 79.0\% & 80.1\% & +8.2 & +5.6 & +5.1 \\
+TypeGen & Base model & 69.3\% & 76.8\% & 78.5\% & -- & -- & -- \\
+ & Re-ranking only & 68.5\% & 76.9\% & 78.6\% & -0.8 & +0.1 & +0.1 \\
+ & Augmentation only & 69.3\% & 77.9\% & 80.2\% & +0.0 & +1.1 & +1.7 \\
+ & Full TypeCare & 70.9\% & 80.2\% & 82.0\% & +1.6 & +3.4 & +3.5 \\
 \bottomrule
 \end{tabular}%
 }

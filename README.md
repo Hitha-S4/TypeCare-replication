@@ -268,6 +268,33 @@ python -m analysis.run --tool=example --ablation=<base|no_augment|no_rerank|full
 python -m analysis.run --tool=example --ablation=all
 ```
 
+The table is computed from `output/<tool>_<config>_result.pkl`, not hardcoded. A config whose result file is missing, or is only a copy of the released file, is shown as "not run". Δ is in percentage points over our own base run of the same tool.
+
+#### Results
+
+| Model / configuration | Aug | ReRank | Top-1 | Δ | Top-3 | Δ | Top-5 | Δ |
+|:--|:-:|:-:|--:|--:|--:|--:|--:|--:|
+| **TypeT5** Base | No | No | 71.6% | — | 77.6% | — | 79.4% | — |
+| + w/o Augmentation (+ReRank) | No | Yes | 77.4% | +5.8 | 79.8% | +2.2 | 80.4% | +1.0 |
+| + w/o Re-Ranking (+Augment) | Yes | No | 71.6% | +0.0 | 77.6% | +0.0 | 79.4% | +0.0 |
+| + Full TypeCare \* | Yes | Yes | 81.2% | +9.6 | 83.2% | +5.6 | 83.8% | +4.4 |
+| **Tiger** Base | No | No | 71.5% | — | 82.4% | — | 85.3% | — |
+| + w/o Augmentation (+ReRank) | No | Yes | 74.7% | +3.2 | 83.2% | +0.8 | 85.1% | −0.2 |
+| + w/o Re-Ranking (+Augment) | Yes | No | 71.5% | +0.0 | 82.4% | +0.0 | 85.3% | +0.0 |
+| + Full TypeCare | Yes | Yes | 76.2% | +4.7 | 85.0% | +2.6 | 87.2% | +1.9 |
+| **TypeGen** Base | No | No | 69.3% | — | 76.8% | — | 78.5% | — |
+| + w/o Augmentation (+ReRank) | No | Yes | 68.5% | −0.8 | 76.9% | +0.1 | 78.6% | +0.1 |
+| + w/o Re-Ranking (+Augment) | Yes | No | 69.3% | +0.0 | 77.9% | +1.1 | 80.2% | +1.7 |
+| + Full TypeCare | Yes | Yes | 70.9% | +1.6 | 80.2% | +3.4 | 82.0% | +3.5 |
+
+\* Released result file, not our own run.
+
+**Caveats**
+- TypeT5 Full TypeCare is the released result file; we have not re-run it.
+- TypeT5 and Tiger "w/o Re-Ranking" show exactly +0.0 on every metric. Augmentation alone is expected to help (it does for TypeGen), so this is unexplained and under investigation.
+- TypeGen "w/o Augmentation" is −0.8 top-1, whereas the paper reports +5.4.
+- Absolute numbers and gains differ from Table 7 of the paper (e.g. TypeGen Full: +1.6 top-1 here vs. +8.2), so these results do not fully reproduce the paper.
+
 ## Reproduction Guide
 
 **Note: This process may take some time**

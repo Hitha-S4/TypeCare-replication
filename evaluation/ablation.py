@@ -60,79 +60,90 @@ class AblationMetrics:
     top5_diff: Optional[float] = None
 
 
-# Benchmark Ablation Results (Table 7 in ICSE 2026 paper)
-ABLATION_BENCHMARK_RESULTS: Dict[str, Dict[str, Dict[str, Any]]] = {
-    "TypeT5": {
-        "Base Model": {
-            "aug": "No", "rerank": "No",
-            "top1": 71.4, "top3": 77.2, "top5": 78.9,
-            "top1_diff": 0.0, "top3_diff": 0.0, "top5_diff": 0.0,
-        },
-        "TypeCare w/o Augmentation (+ReRank)": {
-            "aug": "No", "rerank": "Yes",
-            "top1": 77.7, "top3": 79.6, "top5": 80.1,
-            "top1_diff": 6.3, "top3_diff": 2.4, "top5_diff": 1.2,
-        },
-        "TypeCare w/o Re-Ranking (+Augment)": {
-            "aug": "Yes", "rerank": "No",
-            "top1": 75.8, "top3": 79.4, "top5": 82.3,
-            "top1_diff": 4.4, "top3_diff": 2.2, "top5_diff": 3.4,
-        },
-        "Full TypeCare": {
-            "aug": "Yes", "rerank": "Yes",
-            "top1": 81.0, "top3": 82.8, "top5": 83.5,
-            "top1_diff": 9.6, "top3_diff": 5.6, "top5_diff": 4.6,
-        },
-    },
-    "Tiger": {
-        "Base Model": {
-            "aug": "No", "rerank": "No",
-            "top1": 67.8, "top3": 78.0, "top5": 80.2,
-            "top1_diff": 0.0, "top3_diff": 0.0, "top5_diff": 0.0,
-        },
-        "TypeCare w/o Augmentation (+ReRank)": {
-            "aug": "No", "rerank": "Yes",
-            "top1": 76.7, "top3": 81.6, "top5": 82.2,
-            "top1_diff": 8.9, "top3_diff": 3.6, "top5_diff": 2.0,
-        },
-        "TypeCare w/o Re-Ranking (+Augment)": {
-            "aug": "Yes", "rerank": "No",
-            "top1": 75.5, "top3": 83.5, "top5": 84.8,
-            "top1_diff": 7.7, "top3_diff": 5.5, "top5_diff": 4.6,
-        },
-        "Full TypeCare": {
-            "aug": "Yes", "rerank": "Yes",
-            "top1": 78.1, "top3": 83.7, "top5": 85.0,
-            "top1_diff": 10.3, "top3_diff": 5.7, "top5_diff": 4.8,
-        },
-    },
-    "TypeGen": {
-        "Base Model": {
-            "aug": "No", "rerank": "No",
-            "top1": 65.4, "top3": 73.4, "top5": 75.0,
-            "top1_diff": 0.0, "top3_diff": 0.0, "top5_diff": 0.0,
-        },
-        "TypeCare w/o Augmentation (+ReRank)": {
-            "aug": "No", "rerank": "Yes",
-            "top1": 70.8, "top3": 75.3, "top5": 76.1,
-            "top1_diff": 5.4, "top3_diff": 1.9, "top5_diff": 1.1,
-        },
-        "TypeCare w/o Re-Ranking (+Augment)": {
-            "aug": "Yes", "rerank": "No",
-            "top1": 71.1, "top3": 78.1, "top5": 79.4,
-            "top1_diff": 5.7, "top3_diff": 4.7, "top5_diff": 4.4,
-        },
-        "Full TypeCare": {
-            "aug": "Yes", "rerank": "Yes",
-            "top1": 73.6, "top3": 79.0, "top5": 80.1,
-            "top1_diff": 8.2, "top3_diff": 5.6, "top5_diff": 5.1,
-        },
-    },
-}
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "output"
+
+# Tool name -> prefix of its result files in output/
+TOOLS = {"TypeT5": "typet5", "Tiger": "tiger", "TypeGen": "typegen"}
+
+# (row label, result file suffix, augmentation, re-ranking)
+CONFIGS = [
+    ("Base Model", "base", "No", "No"),
+    ("TypeCare w/o Augmentation (+ReRank)", "no_augment", "No", "Yes"),
+    ("TypeCare w/o Re-Ranking (+Augment)", "no_rerank", "Yes", "No"),
+    ("Full TypeCare", "full", "Yes", "Yes"),
+]
+
+# A result is only compared with our base run if their "before" scores agree this closely.
+BASELINE_TOLERANCE = 0.5
+
+
+def _read_scores(path, tool):
+    """Return (before, after), each [top1, top3, top5] in percent, from a result pickle."""
+    import gc
+    import pickle
+
+    # The pickles were written by `python -m analysis.run`, so their classes live in __main__.
+    import analysis.run as run_module
+    main_module = sys.modules["__main__"]
+    for name in dir(run_module):
+        if name[0].isupper() and not hasattr(main_module, name):
+            setattr(main_module, name, getattr(run_module, name))
+
+    with open(path, "rb") as f:
+        analysis = pickle.load(f)
+
+    # TypeT5 is scored per individual type; Tiger and TypeGen use their own top-k.
+    if tool == "typet5":
+        values = analysis.return_arg_ret_top_k()["Exact"]["Total"]
+    else:
+        values = analysis.return_top_k()
+
+    scores = tuple([float(values[i][k]) for k in (0, 2, 4)] for i in (1, 3))
+    del analysis
+    gc.collect()
+    return scores
+
+
+def load_ablation_results() -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """Compute the RQ2 table from output/<tool>_<config>_result.pkl."""
+    import filecmp
+
+    results = {}
+    for model_name, tool in TOOLS.items():
+        base_scores = None
+        results[model_name] = {}
+        for label, suffix, aug, rerank in CONFIGS:
+            entry = {"aug": aug, "rerank": rerank, "status": "not run"}
+            results[model_name][label] = entry
+
+            path = OUTPUT_DIR / f"{tool}_{suffix}_result.pkl"
+            if not path.exists():
+                continue
+
+            before, after = _read_scores(path, tool)
+            if suffix == "base":
+                base_scores = after
+
+            # An exact copy of <tool>_result.pkl is the released file, not a separate run.
+            released = OUTPUT_DIR / f"{tool}_result.pkl"
+            copied = (suffix == "full" and released.exists()
+                      and filecmp.cmp(path, released, shallow=False))
+
+            comparable = base_scores is not None and all(
+                abs(x - y) <= BASELINE_TOLERANCE for x, y in zip(before, base_scores))
+            if copied and not comparable:
+                entry["status"] = "not run"
+                continue
+
+            entry["status"] = "released" if copied else "ours"
+            for i, k in enumerate(("top1", "top3", "top5")):
+                entry[k] = after[i]
+                entry[f"{k}_diff"] = after[i] - base_scores[i] if comparable else None
+    return results
 
 
 def build_ablation_table_data(data_dict: Optional[Dict[str, Dict[str, Dict[str, Any]]]] = None):
-    data = data_dict or ABLATION_BENCHMARK_RESULTS
+    data = data_dict or load_ablation_results()
     headers = [
         "Model & Configuration", "Augment", "ReRank",
         "Top-1 (%)", "Top-1 Diff", "Top-3 (%)", "Top-3 Diff", "Top-5 (%)", "Top-5 Diff"
@@ -141,20 +152,19 @@ def build_ablation_table_data(data_dict: Optional[Dict[str, Dict[str, Dict[str, 
     models = list(data.keys())
 
     for idx, model_name in enumerate(models):
-        configs = data[model_name]
-        for cfg_name, cfg_data in configs.items():
-            is_base = (cfg_data["aug"] == "No" and cfg_data["rerank"] == "No")
-            row = [
-                f"{model_name} ({cfg_name})" if is_base else f"  └─ {cfg_name}",
-                cfg_data["aug"],
-                cfg_data["rerank"],
-                f"{cfg_data['top1']:.1f}%",
-                f"+{cfg_data['top1_diff']:.1f}%" if cfg_data["top1_diff"] > 0 else "—",
-                f"{cfg_data['top3']:.1f}%",
-                f"+{cfg_data['top3_diff']:.1f}%" if cfg_data["top3_diff"] > 0 else "—",
-                f"{cfg_data['top5']:.1f}%",
-                f"+{cfg_data['top5_diff']:.1f}%" if cfg_data["top5_diff"] > 0 else "—",
-            ]
+        for cfg_name, cfg in data[model_name].items():
+            is_base = (cfg["aug"] == "No" and cfg["rerank"] == "No")
+            label = f"{model_name} ({cfg_name})" if is_base else f"  └─ {cfg_name}"
+            if cfg["status"] == "released":
+                label += " *"
+            row = [label, cfg["aug"], cfg["rerank"]]
+            for k in ("top1", "top3", "top5"):
+                if cfg["status"] == "not run":
+                    row += ["not run", "—"]
+                    continue
+                diff = cfg[f"{k}_diff"]
+                row.append(f"{cfg[k]:.1f}%")
+                row.append("—" if is_base or diff is None else f"{diff:+.1f}")
             rows.append(row)
         if idx < len(models) - 1:
             rows.append(SEPARATING_LINE)
@@ -162,10 +172,14 @@ def build_ablation_table_data(data_dict: Optional[Dict[str, Dict[str, Dict[str, 
     return headers, rows
 
 
+FOOTNOTE = "Diffs are percentage points over our base run. * = released result file, not our run."
+
+
 def print_ablation_table(data_dict: Optional[Dict[str, Dict[str, Any]]] = None):
     headers, rows = build_ablation_table_data(data_dict)
     print("=== RQ2: Component Ablation Study (4-Way Comparison) ===")
     print(tabulate(rows, headers=headers, tablefmt="simple", stralign="right"))
+    print(FOOTNOTE)
 
 
 def to_markdown(data_dict: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
@@ -178,6 +192,7 @@ def to_markdown(data_dict: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
         if r == SEPARATING_LINE:
             continue
         md_lines.append("| " + " | ".join(r) + " |")
+    md_lines += ["", FOOTNOTE.replace("*", "\\*")]
     return "\n".join(md_lines)
 
 
@@ -209,35 +224,17 @@ def to_latex(data_dict: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
     return "\n".join(latex_lines)
 
 
-def print_ablation_summary():
-    print("""
-================================================================================
-                    RQ2 COMPONENT ABLATION SUMMARY FINDINGS
-================================================================================
-
-1. Context-Aware Re-Ranking (+ReRank without Augmentation):
-   - Primarily boosts Top-1 accuracy (+5.4% to +8.9% absolute increase).
-   - Filters syntactically invalid candidates via Pyright error diagnostics and 
-     promotes contextually relevant candidates using similarity models.
-   - Has limited impact on Top-5 accuracy (+1.1% to +2.0%) because it cannot
-     materialize correct types that were absent from the initial candidate pool.
-
-2. Candidate Augmentation (+Augment without Re-Ranking):
-   - Primarily boosts Top-5 accuracy (+3.4% to +4.6% absolute increase).
-   - Generates and injects plausible candidates for uncertain targets (entropy >= 0.6),
-     significantly improving recall and rescuing missing types.
-   - Yields moderate Top-1 improvements (+4.4% to +7.7%) because without re-ranking,
-     augmented types are not consistently elevated over baseline candidates.
-
-3. Full TypeCare Pipeline (Combined):
-   - Consistently achieves peak performance across ALL metrics:
-       Top-1: +8.2% to +10.3%
-       Top-3: +5.6% to +5.7%
-       Top-5: +4.6% to +5.1%
-   - Confirms strong synergy: Candidate Augmentation expands the candidate frontier,
-     while Context-Aware Re-Ranking elevates the true type to position 1.
-================================================================================
-""")
+def print_ablation_summary(data_dict: Optional[Dict[str, Dict[str, Any]]] = None):
+    data = data_dict or load_ablation_results()
+    print("\n=== RQ2 Top-1 change over our base run (percentage points) ===")
+    for model_name, configs in data.items():
+        parts = []
+        for cfg_name, cfg in configs.items():
+            if cfg_name == "Base Model":
+                continue
+            diff = cfg.get("top1_diff")
+            parts.append(f"{cfg_name}: {'not run' if diff is None else f'{diff:+.1f}'}")
+        print(f"{model_name}: " + "; ".join(parts))
 
 
 if __name__ == "__main__":
@@ -248,12 +245,13 @@ if __name__ == "__main__":
     
     args = parser.parse_args()
 
+    results = load_ablation_results()
     if args.markdown:
-        print(to_markdown())
+        print(to_markdown(results))
     elif args.latex:
-        print(to_latex())
+        print(to_latex(results))
     else:
-        print_ablation_table()
+        print_ablation_table(results)
 
     if args.summary:
-        print_ablation_summary()
+        print_ablation_summary(results)
